@@ -3,6 +3,7 @@ import { Karla, Syne } from 'next/font/google'
 import '@/styles/globals.css'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
+import Backdrop from '@/components/Backdrop'
 import { site } from '@/data/site'
 
 const head = Syne({ subsets: ['latin'], weight: '700', variable: '--font-head', display: 'swap' })
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a className="skip" href="#main">Skip to content</a>
+        <Backdrop />
         <Nav />
         <main id="main">{children}</main>
         <Footer />
