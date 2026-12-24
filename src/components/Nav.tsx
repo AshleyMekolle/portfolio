@@ -1,71 +1,26 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { nav, site } from '@/data/site'
+import { usePathname } from 'next/navigation'
+import { nav } from '@/data/site'
 
 export default function Nav() {
-  const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const btn = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        btn.current?.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [open])
+  const path = usePathname()
+  // Case studies and the archive belong to Projects.
+  const current = /^\/(work|archive)/.test(path) ? '/projects' : path
 
   return (
-    <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
-      <div className="wrap nav__bar">
-        <Link href="/" className="nav__brand" aria-label="Mekolle Ashley, home" onClick={() => setOpen(false)}>
-          <span className="nav__mono" aria-hidden="true">MA</span>
-          <span className="nav__name">Mekolle Ashley</span>
-        </Link>
-
-        <nav aria-label="Primary" className="nav__links">
+    <header className="nav">
+      <nav aria-label="Main" className="wrap">
+        <ul>
           {nav.map((n) => (
-            <Link key={n.href} href={n.href}>{n.label}</Link>
+            <li key={n.href}>
+              <Link className="pill" href={n.href} aria-current={current === n.href ? 'page' : undefined}>
+                {n.label}
+              </Link>
+            </li>
           ))}
-          <a className="nav__cv" href={site.cv} download>CV ↓</a>
-        </nav>
-
-        <button
-          ref={btn}
-          className="nav__toggle"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((o) => !o)}
-        >
-          <span className="sr">{open ? 'Close menu' : 'Open menu'}</span>
-          <span className={`burger ${open ? 'burger--x' : ''}`} aria-hidden="true"><i /><i /></span>
-        </button>
-      </div>
-
-      <div id="mobile-menu" className={`nav__sheet ${open ? 'is-open' : ''}`} hidden={!open}>
-        <nav aria-label="Mobile" className="wrap">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>{n.label}</Link>
-          ))}
-          <a href={site.cv} download onClick={() => setOpen(false)}>Download CV ↓</a>
-        </nav>
-      </div>
+        </ul>
+      </nav>
     </header>
   )
 }
