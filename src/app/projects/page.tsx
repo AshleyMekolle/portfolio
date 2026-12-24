@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
-import Art from '@/components/Art'
 import { cards } from '@/data/projects'
 
 export const metadata: Metadata = {
@@ -14,12 +14,12 @@ export default function Projects() {
     <div className="wrap">
       <header className="page-head">
         <h1>Projects</h1>
-        <p>Things I’ve built, with the code or a demo where there is one.</p>
+        <p>Real screenshots of things I’ve built, with the code or a demo for each.</p>
       </header>
       <ul className="grid">
         {cards.map((c) => (
           <li key={c.name} className="card project">
-            <Art kind={c.art} />
+            <Image className="thumb" src={c.shot.src} alt={c.shot.alt} width={1200} height={675} sizes="(min-width: 700px) 470px, 100vw" />
             <h2>{c.name}</h2>
             <span className="status">{c.status}</span>
             <p>{c.sentence}</p>
@@ -36,8 +36,12 @@ export default function Projects() {
             </p>
           </li>
         ))}
+        <li className="card older">
+          <h2>More from before</h2>
+          <p>Smaller projects, experiments and exercises.</p>
+          <Link className="pill pill--main" href="/archive">See older projects</Link>
+        </li>
       </ul>
-      <p className="center"><Link className="pill" href="/archive">See older projects</Link></p>
     </div>
   )
 }

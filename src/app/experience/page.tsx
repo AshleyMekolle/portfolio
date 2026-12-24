@@ -12,15 +12,16 @@ export default function Experience() {
     <div className="wrap">
       <header className="page-head"><h1>Experience</h1></header>
       <div className="stack">
-        <ol className="stack">
+        <ol className="stack roles">
           {experience.map((e) => (
-            <li key={e.company} className="card">
+            <li key={e.company} className="card role">
               <div className="role__top">
                 <h2>{e.company}</h2>
                 <p className="small">{e.dates}</p>
               </div>
               <h3>{e.role}</h3>
               <p>{e.line}</p>
+              <ul className="tags">{e.stack.map((t) => <li key={t} className="tag">{t}</li>)}</ul>
             </li>
           ))}
         </ol>

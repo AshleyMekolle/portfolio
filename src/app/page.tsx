@@ -1,8 +1,26 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import Art from '@/components/Art'
 import { cards } from '@/data/projects'
 import { cvs } from '@/data/site'
+
+const whatIDo = [
+  {
+    title: 'Software engineering',
+    text: 'Web and mobile apps, from the database to the screen.',
+    tools: ['React', 'TypeScript', 'Django', 'Flutter'],
+  },
+  {
+    title: 'AI and automation',
+    text: 'Language models and workflows that take care of repetitive work.',
+    tools: ['Python', 'n8n', 'Make', 'LLM APIs'],
+  },
+]
+
+const hobbies = [
+  { name: 'Reading', icon: 'M12 6c-2-1.6-5-2-9-1v14c4-1 7-.6 9 1 2-1.6 5-2 9-1V5c-4-1-7-.6-9 1zm0 0v14' },
+  { name: 'Substack', icon: 'M5 4h14M5 8h14M5 12h14v8l-7-4-7 4z' },
+  { name: 'Movies', icon: 'M4 10h16v10H4zM4 10l-.8-4 15.6-3 .8 4zM8 5l3 3.600M13 4l3 3.6' },
+]
 
 export default function Home() {
   const featured = cards[0]
@@ -37,6 +55,20 @@ export default function Home() {
       </section>
 
       <div className="stack">
+        <p className="statement">
+          I am <strong>Engineer Mekolle Ashley</strong>, an upcoming powerful woman in STEM and in the world at large.
+        </p>
+
+        <div className="two">
+          {whatIDo.map((w) => (
+            <section key={w.title} className="card stack">
+              <h2>{w.title}</h2>
+              <p>{w.text}</p>
+              <ul className="tags">{w.tools.map((t) => <li key={t} className="tag">{t}</li>)}</ul>
+            </section>
+          ))}
+        </div>
+
         <div className="two">
           <section className="box" aria-labelledby="about">
             <h2 id="about">A bit about me</h2>
@@ -55,13 +87,23 @@ export default function Home() {
           </section>
         </div>
 
-        <section className="box" aria-labelledby="away">
-          <h2 id="away">Away from the keyboard</h2>
-          <p>When I’m not building, you’ll probably find me reading or catching up on Substack. I love a good movie too.</p>
+        <section className="box away" aria-labelledby="away">
+          <div>
+            <h2 id="away">Away from the keyboard</h2>
+            <p>When I’m not building, you’ll probably find me reading or catching up on Substack. I love a good movie too.</p>
+          </div>
+          <ul className="hobbies">
+            {hobbies.map((h) => (
+              <li key={h.name}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={h.icon} /></svg>
+                {h.name}
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="card featured" aria-labelledby="featured">
-          <Art kind={featured.art} />
+          <Image className="thumb" src={featured.shot.src} alt={featured.shot.alt} width={1200} height={675} sizes="(min-width: 700px) 470px, 100vw" />
           <div className="featured__body">
             <h2 id="featured">Featured project</h2>
             <h3>{featured.name}</h3>

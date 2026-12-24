@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Education',
@@ -24,6 +25,18 @@ export default function Education() {
           <section className="box" aria-labelledby="pres">
             <h2 id="pres">Presidential Excellency Award</h2>
             <p>Two-time awardee</p>
+          </section>
+          <section className="card stack" aria-labelledby="capstone">
+            <h2 id="capstone">Final year project</h2>
+            <p>Noura, a maternal health app that explains its risk results.</p>
+            <p className="links"><Link href="/work/noura">Read about Noura</Link></p>
+          </section>
+          <section className="card stack" aria-labelledby="languages">
+            <h2 id="languages">Languages</h2>
+            <ul className="tags">
+              <li className="tag">English</li>
+              <li className="tag">French</li>
+            </ul>
           </section>
         </div>
       </div>

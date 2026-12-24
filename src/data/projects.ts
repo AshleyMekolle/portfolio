@@ -1,24 +1,10 @@
-// Project content. Every claim here was checked against the public repository
-// (README, source, workflow exports, evaluation files) or the live deployment.
-// Where something could not be verified it is stated as such, never filled in.
+// Project content, checked against each repository, its evaluation files or the live deployment.
 
 export type CategoryId = 'ai' | 'automation' | 'software' | 'ml' | 'archive'
 
-export const categories: { id: CategoryId; title: string; blurb: string }[] = [
-  { id: 'ai', title: 'AI & Intelligent Systems', blurb: 'Models and language models wired into working products.' },
-  { id: 'automation', title: 'Automation & Integrations', blurb: 'Workflows that move data between services without anyone babysitting them.' },
-  { id: 'software', title: 'Software Engineering', blurb: 'Applications built end to end, from state and storage to the interface.' },
-  { id: 'ml', title: 'Machine Learning', blurb: 'Smaller applied-ML exercises, described exactly as implemented.' },
-  { id: 'archive', title: 'Development Archive', blurb: 'Smaller projects worth keeping, without case studies.' },
-]
-
-export type Status = 'Prototype' | 'MVP' | 'In development' | 'Deployed' | 'Production-ready'
-
 export type Evidence =
-  | { type: 'image'; src: string; w: number; h: number; alt: string; caption: string; wide?: boolean }
-  | { type: 'code'; title: string; lang: string; code: string; source: string }
-  | { type: 'table'; title: string; headers: string[]; rows: string[][]; source: string }
-  | { type: 'link'; label: string; href: string; note: string }
+  | { type: 'image'; src: string; w: number; h: number; alt: string; caption: string }
+  | { type: 'table'; title: string; headers: string[]; rows: string[][] }
 
 export type DiagramNode = {
   id: string
@@ -32,78 +18,36 @@ export type DiagramEdge = { from: string; to: string; label?: string; dashed?: b
 
 export interface CaseStudy {
   slug: string
-  num: string
   name: string
-  category: CategoryId
-  kind: string // short category label shown on cards
   tagline: string
-  summary: string
-  domain: string
-  status: Status
-  statusNote: string
+  status: string
   tech: string[]
-  links: { repo?: string; demo?: string; extra?: { label: string; href: string }[] }
-  hero: { kind: 'image'; src: string; w: number; h: number; alt: string; caption: string } | { kind: 'concept'; seed: number; chips: string[] }
-  problem: string[]
-  solution: { intro: string; implemented: string[]; planned: string[] }
+  links: { label: string; href: string }[]
+  shot?: { src: string; alt: string }
+  problem: string
+  built: string[]
   architecture: { nodes: DiagramNode[]; edges: DiagramEdge[]; caption: string }
-  contribution: { area: string; text: string }[]
   decisions: { title: string; body: string }[]
-  evidence: Evidence[]
-  lessons: { challenges: string[]; learned: string[]; limitations: string[]; next: string[] }
+  proof: Evidence[]
+  next: string[]
 }
 
 const GH = 'https://github.com/AshleyMekolle'
 
-/* ───────────────────────────── 01 · RepoPilot ───────────────────────────── */
 const repopilot: CaseStudy = {
   slug: 'repopilot',
-  num: '01',
   name: 'RepoPilot',
-  category: 'ai',
-  kind: 'AI + workflow automation',
-  tagline: 'Labels new GitHub issues with an LLM and sends CI failures to Telegram.',
-  summary:
-    'An n8n system that receives signed GitHub webhooks, labels new issues using an LLM, records failed CI runs and sends the alerts to Telegram. Failed deliveries are retried, and a separate workflow reports any errors in the system itself.',
-  domain: 'Developer operations · repository maintenance',
+  tagline: 'Labels new GitHub issues with AI and sends build failures to Telegram.',
   status: 'MVP',
-  statusNote: 'Working end to end on n8n Cloud. Several hardening items are still open on the roadmap.',
-  tech: ['n8n', 'Groq API', 'openai/gpt-oss-120b', 'GitHub Webhooks & REST API', 'Telegram Bot API', 'n8n Data Tables', 'Python (evaluation)'],
-  links: { repo: `${GH}/RepoPilot`, extra: [{ label: 'Preceded by: n8n Academy Foundations', href: `${GH}/n8n-academy-foundations` }] },
-  hero: {
-    kind: 'image',
-    src: '/work/repopilot/rp-02-issue-triage.png',
-    w: 943,
-    h: 445,
-    alt: 'The RP-02 Issue Triage sub-workflow in the n8n editor, showing the Groq triage chain, structured output parser and GitHub label request.',
-    caption: 'Screenshot: the RP-02 Issue Triage sub-workflow in n8n.',
-  },
-  problem: [
-    'Maintainers of a repository have to read every new issue, decide what kind of issue it is and how urgent it is, label it, and separately notice when CI starts failing. That work is repetitive, easy to postpone, and easy to get wrong when a serious report is buried among minor ones.',
-    'The people affected are anyone who watches a repository’s issues and CI. Automating the first-pass sorting and making failures visible in a channel they already use gets the right issues in front of them sooner.',
-    'RepoPilot was built as a practical application of the webhook, sub-workflow, AI-chain, Data Table and error-handling skills from the n8n Academy Foundations program (also in my GitHub). It is a test system, not a deployment for a team: I have not claimed any users.',
+  tech: ['n8n', 'Groq', 'GitHub API', 'Telegram'],
+  links: [{ label: 'Code', href: `${GH}/RepoPilot` }],
+  shot: { src: '/shots/repopilot.jpg', alt: 'The RepoPilot intake workflow in the n8n editor' },
+  problem: 'Sorting new issues by hand and noticing when a build breaks is repetitive work that is easy to put off.',
+  built: [
+    'Six n8n workflows that receive signed GitHub webhooks and route each event.',
+    'AI triage that gives every issue a category, a priority and labels.',
+    'Telegram alerts that are retried until they arrive, with one workflow that reports errors.',
   ],
-  solution: {
-    intro:
-      'The system is split into one entry point, three handlers and one shared notification service, so each workflow has a single job and new event types can be added as a new route plus a new handler.',
-    implemented: [
-      'HMAC-SHA256 verification of every GitHub webhook on the raw request body, with a timing-safe comparison. Unsigned or tampered requests receive 401.',
-      'Immediate 202 response to GitHub so processing continues inside GitHub’s 10-second delivery window.',
-      'AI classification of opened, edited and reopened issues into a category (bug, feature, documentation, needs-review) and a priority (high, medium, low), with a one-sentence reason.',
-      'Automatic labelling through the GitHub REST API, using the structured output from the model.',
-      'Failed GitHub Actions runs are recorded in a Data Table, keyed on run ID so a redelivered webhook cannot create a duplicate.',
-      'Telegram alerts for issue triage, CI failures and system errors, sent through one shared notification workflow.',
-      'Tracked delivery: events stay pending until the Telegram send succeeds, and a scheduled workflow retries pending events every 15 minutes.',
-      'A central error workflow set as the Error Workflow of all RepoPilot workflows; it reports failures to Telegram and avoids an infinite loop if the notifier itself fails.',
-      'A 20-issue labelled evaluation set, an n8n evaluation workflow and an independent Python scorer.',
-    ],
-    planned: [
-      'Fix the data-loss priority rule and re-run the evaluation.',
-      'Post the AI’s triage reason as a comment on the issue.',
-      'Cap retries and flag events that keep failing to deliver.',
-      'Move the webhook secret into n8n Variables.',
-    ],
-  },
   architecture: {
     nodes: [
       { id: 'gh', label: 'GitHub', sub: 'signed webhook', col: 0, row: 1, kind: 'source' },
@@ -131,135 +75,37 @@ const repopilot: CaseStudy = {
       { from: 'rp04', to: 'rp05', label: 're-send' },
       { from: 'err', to: 'rp05', dashed: true, label: 'failure alerts' },
     ],
-    caption:
-      'Redrawn from the README architecture and the workflow exports. Solid lines are data flow; the dashed line is the error path. RP-ERR is configured as the Error Workflow of RP-01 to RP-05.',
+    caption: 'Solid lines are data flow. The dashed line is the error path.',
   },
-  contribution: [
-    { area: 'Automation logic', text: 'Designed and built all six n8n workflows: router, triage, CI handler, reconciliation, notifier and central error handler.' },
-    { area: 'AI integration', text: 'Wrote the triage prompt (with explicit priority rules and a needs-review escape hatch), wired it to Groq and enforced structured JSON output.' },
-    { area: 'API integration', text: 'GitHub webhook intake with raw-body signature verification, GitHub REST API calls for labels, Telegram Bot API for delivery.' },
-    { area: 'Data processing', text: 'Payload normalisation into one consistent event shape; idempotent Data Table writes keyed by run ID.' },
-    { area: 'Testing & evaluation', text: 'Built the 20-issue labelled dataset, the n8n evaluation workflow and a Python scorer, and wrote up the failure analysis.' },
-    { area: 'Deployment', text: 'Runs on n8n Cloud; setup, credentials and import order are documented in the README. Backend/frontend code: none; this project is workflow-first.' },
-  ],
   decisions: [
-    { title: 'Verify the signature on the raw body', body: 'GitHub signs the exact bytes it sends. Re-serialising parsed JSON does not reproduce them, so the Code node computes HMAC-SHA256 over the raw body and compares it to X-Hub-Signature-256 with a timing-safe comparison.' },
-    { title: 'Answer 202 first, process after', body: 'GitHub times out deliveries at 10 seconds. Valid requests get an immediate 202 so the AI call and API requests can finish without GitHub retrying.' },
-    { title: 'One entry point, small handlers, one notifier', body: 'Routing lives in RP-01, each handler does one job, and every alert goes through RP-05. Message formatting and delivery are therefore in one place, and a new event type is a new route and handler.' },
-    { title: 'Make delivery self-healing', body: 'The Telegram node uses an error output so a failed send becomes status pending instead of stopping the workflow. RP-04 re-sends pending events every 15 minutes. Run-ID upserts mean redelivered webhooks cannot create duplicates.' },
-    { title: 'Structured output and a needs-review category', body: 'A Structured Output Parser guarantees valid JSON for later nodes. The prompt tells the model to choose needs-review instead of guessing, which is what the evaluation checks.' },
-    { title: 'Stop error loops', body: 'If RP-ERR is triggered by a failure inside RP-05, the alert is skipped. Otherwise a broken notifier would try to report itself forever.' },
+    { title: 'Check every webhook', body: 'Unsigned or altered requests are rejected before anything else runs.' },
+    { title: 'Let the model say it isn’t sure', body: 'Unclear issues are marked needs review instead of being guessed.' },
+    { title: 'Never lose an alert', body: 'A failed message stays pending and is sent again every 15 minutes.' },
   ],
-  evidence: [
-    { type: 'image', src: '/work/repopilot/rp-01-event-intake-router.png', w: 840, h: 390, alt: 'RP-01 workflow in n8n', caption: 'RP-01 Event Intake & Router: signature check, 202/401 responses, normalisation and routing.' },
-    { type: 'image', src: '/work/repopilot/rp-05-notification-service.png', w: 751, h: 430, alt: 'RP-05 workflow in n8n', caption: 'RP-05 Notification Service: one shared sender for every alert.' },
-    { type: 'image', src: '/work/repopilot/telegram-alert.png', w: 819, h: 655, alt: 'A RepoPilot triage alert as shown in Telegram', caption: 'A triage alert as received in Telegram.' },
-    {
-      type: 'table',
-      title: 'AI evaluation: 20 labelled issues, openai/gpt-oss-120b on Groq, temperature 0, run 17 Oct 2026',
-      headers: ['Metric', 'Result'],
-      rows: [
-        ['Category accuracy', '100% (20 / 20)'],
-        ['Priority accuracy', '95% (19 / 20)'],
-        ['Category and priority both correct', '95% (19 / 20)'],
-        ['High-priority accuracy', '80% (4 / 5): the one miss'],
-      ],
-      source: 'RepoPilot/evaluations/README.md',
-    },
-    { type: 'image', src: '/work/repopilot/priority-accuracy.png', w: 1185, h: 753, alt: 'Bar chart of priority accuracy by class: high 80%, medium 100%, low 100%', caption: 'Priority accuracy by class. The single error was a data-loss bug rated medium instead of high.', wide: true },
-    {
-      type: 'code',
-      title: 'Scoring: evaluations/evaluate.py (excerpt)',
-      lang: 'python',
-      code: `category_ok = (
-    prediction.get("predicted_category")
-    == issue["expected_category"]
-)
-priority_ok = (
-    prediction.get("predicted_priority")
-    == issue["expected_priority"]
-)
-category_correct += category_ok
-priority_correct += priority_ok
-both_correct += category_ok and priority_ok`,
-      source: 'RepoPilot/evaluations/evaluate.py',
-    },
+  proof: [
+    { type: 'table', title: 'Tested on 20 labelled issues', headers: ['Measure', 'Result'], rows: [['Category accuracy', '100%'], ['Priority accuracy', '95%']] },
+    { type: 'image', src: '/work/repopilot/telegram-alert.png', w: 819, h: 655, alt: 'RepoPilot alerts in Telegram', caption: 'Real alerts in Telegram.' },
   ],
-  lessons: {
-    challenges: [
-      'Verifying signatures correctly: the check has to run on raw bytes, not parsed JSON.',
-      'Keeping alert delivery reliable when an external service (Telegram) can fail, without duplicating alerts.',
-    ],
-    learned: [
-      'Aggregate accuracy hides the failure that matters. Overall 95% looked strong; the per-class breakdown showed the only error was in the highest-stakes class.',
-      'A prompt instruction that helps one decision (be conservative on category) can quietly bias another (priority).',
-    ],
-    limitations: [
-      'Only 20 evaluation issues, 12 of them low priority and 5 high, so each issue moves accuracy by 5 points.',
-      'One labeller, so borderline priorities are partly subjective.',
-      'Exact-match scoring: one priority level off counts as fully wrong.',
-      'The webhook secret is currently set inside a Code node rather than n8n Variables.',
-    ],
-    next: [
-      'Apply the data-loss rule fix and re-run the evaluation to confirm it and check for regressions.',
-      'Grow the dataset to 50+ issues with more borderline cases and compare models and prompt versions.',
-      'Cap retries and flag permanently failing deliveries.',
-    ],
-  },
+  next: ['The one miss was a data loss bug rated medium, so the priority rule needs tightening.', '20 issues is a small test set and I want to grow it.'],
 }
 
-/* ───────────────────────── 02 · Mboko Knowledge Assistant ───────────────────────── */
 const mboko: CaseStudy = {
   slug: 'mboko-knowledge-assistant',
-  num: '02',
-  name: 'Mboko Knowledge Assistant',
-  category: 'ai',
-  kind: 'Retrieval-augmented generation',
-  tagline: 'A chat assistant that answers from 20 company documents, and says so when it can’t.',
-  summary:
-    'A retrieval assistant for a fictional Cameroonian media company. Twenty policy documents are embedded into Supabase pgvector. A Next.js chat page sends each question to n8n, which retrieves the five closest passages and has a Groq model answer from them only.',
-  domain: 'Internal knowledge management',
+  name: 'Mboko Assistant',
+  tagline: 'Answers questions from company documents, and says so when it doesn’t know.',
   status: 'MVP',
-  statusNote: 'Live and working. Citations, published evaluation results, authentication and sustainable hosting are not done yet.',
-  tech: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'n8n Cloud', 'Supabase (Postgres + pgvector)', 'Cohere embed-multilingual-v3.0', 'Groq openai/gpt-oss-20b', 'Vercel'],
-  links: {
-    repo: `${GH}/mboko-knowledge-assistant`,
-    demo: 'https://mboko-knowledge-assistant.vercel.app',
-  },
-  hero: {
-    kind: 'image',
-    src: '/work/mboko/mboko-knowledge-assistant-1.png',
-    w: 1812,
-    h: 880,
-    alt: 'The Mboko Knowledge Assistant chat interface with the headline “Your company’s knowledge, within reach.” and a question box.',
-    caption: 'Screenshot: the deployed chat interface.',
-  },
-  problem: [
-    'In any organisation, answers live in policies, handbooks and procedures that nobody wants to search: how many days of leave, who approves a video before publication, how to claim an expense. Finding the right document, then the right paragraph, is slow.',
-    'The people who feel this are employees asking routine questions and the colleagues who get interrupted to answer them. A general-purpose chatbot is not a fix, because it will happily invent a plausible policy.',
-    'The company, its people and its documents are entirely fictional. I created them so the system could be built and tested against a realistic, fully documented corpus. No real users or business results are claimed.',
+  tech: ['Next.js', 'n8n', 'Supabase pgvector', 'Cohere', 'Groq'],
+  links: [
+    { label: 'Live demo', href: 'https://mboko-knowledge-assistant.vercel.app' },
+    { label: 'Code', href: `${GH}/mboko-knowledge-assistant` },
   ],
-  solution: {
-    intro:
-      'Two paths meet at one Supabase table. An ingestion path loads the documents, and a question path retrieves from them for each chat message. Both use the same embedding model, which is what makes document vectors and question vectors comparable.',
-    implemented: [
-      'A 20-document knowledge base across six departments, sharing one set of people, project codes and approval limits.',
-      'A 47-question evaluation set with expected answers and supporting document IDs (including 9 deliberately unanswerable questions).',
-      'n8n ingestion: lists documents in the GitHub repo, extracts text, embeds it with Cohere multilingual embeddings and inserts into Supabase pgvector (manual trigger).',
-      'n8n retrieval and answer workflow: embeds the question, retrieves the top 5 passages, and generates a grounded answer on Groq.',
-      'When the passages do not contain the answer, it replies with a fixed sentence: “I couldn’t find that information in the Mboko knowledge base.”',
-      'Next.js chat interface on Vercel with starter questions, Markdown rendering and a server-side proxy route that validates input and keeps the webhook URL out of the browser.',
-      'Both n8n workflow exports committed to the repository.',
-    ],
-    planned: [
-      'Source citations (chunks do not yet store file path or document ID).',
-      'Running the evaluation and publishing scores. The 47-question set exists, but no results are published.',
-      'Automatic, idempotent ingestion when documents change (today it is manual and insert-only).',
-      'Conversation memory for follow-up questions (each question is answered independently).',
-      'Webhook authentication and rate limiting.',
-      'Migrating the workflows off the n8n Cloud trial.',
-    ],
-  },
+  shot: { src: '/shots/mboko.jpg', alt: 'The Mboko Knowledge Assistant chat page' },
+  problem: 'Answers hide inside policy documents, and a general chatbot will happily make one up. The company here is fictional, built so I could test against real looking documents.',
+  built: [
+    '20 linked policy documents, embedded into a vector database.',
+    'A chat page that finds the five closest passages and answers only from them.',
+    'A fixed reply when the documents do not contain the answer.',
+  ],
   architecture: {
     nodes: [
       { id: 'docs', label: 'Knowledge base', sub: '20 Markdown docs · GitHub', col: 0, row: 0, kind: 'source' },
@@ -280,129 +126,35 @@ const mboko: CaseStudy = {
       { from: 'chat', to: 'pg', label: 'top-5 search' },
       { from: 'chat', to: 'llm', label: 'question + passages' },
     ],
-    caption:
-      'Top lane: ingestion (manual run). Bottom lane: every chat message. The question is embedded with the same Cohere model before the similarity search; the answer returns to the browser along the same request path.',
+    caption: 'Top: loading the documents. Bottom: answering a question.',
   },
-  contribution: [
-    { area: 'AI / retrieval', text: 'Designed the retrieval pipeline end to end: chunking via n8n’s loader, multilingual embeddings, pgvector storage and top-5 similarity search.' },
-    { area: 'Data', text: 'Authored the 20-document corpus and the 47-question evaluation set with expected answers and source IDs.' },
-    { area: 'Automation logic', text: 'Built and exported both n8n workflows: GitHub-to-vector-store ingestion and the retrieval-and-answer chain with its grounding prompt.' },
-    { area: 'Frontend', text: 'Built the Next.js 16 / React 19 / Tailwind chat interface, including message state, Markdown rendering and error states.' },
-    { area: 'Backend / API', text: 'Wrote the /api/chat proxy route: input validation, 4,000-character cap, 55-second upstream timeout and normalised error responses.' },
-    { area: 'Deployment', text: 'Deployed the frontend on Vercel; workflows run on an n8n Cloud trial; vectors live in Supabase.' },
-    { area: 'Testing', text: 'Evaluation set written; automated tests and logging are not started.' },
-  ],
   decisions: [
-    { title: 'Multilingual embeddings', body: 'The company works in French and English, so ingestion and question embedding both use Cohere embed-multilingual-v3.0 (1,024 dimensions).' },
-    { title: 'A fixed “not found” sentence', body: 'The system prompt instructs the model to answer only from retrieved context and otherwise reply with one exact sentence. A fixed sentence makes the 9 unanswerable evaluation questions easy to score automatically.' },
-    { title: 'Server-side proxy to n8n', body: 'The browser never sees the webhook URL. The route validates session ID and message length, applies a timeout, and returns clean errors for timeout versus unreachable upstream.' },
-    { title: 'Two-stage folder listing', body: 'Ingestion lists documents/ then each department folder, so a new department folder needs no workflow change.' },
-    { title: 'Stack changed from the original plan', body: 'The first roadmap proposed Python, FastAPI and Docker. The shipped system uses n8n, Supabase, Cohere, Groq and Next.js; the README roadmap was rewritten to match what was actually built.' },
+    { title: 'French and English', body: 'I used multilingual embeddings because the company works in both.' },
+    { title: 'Keep the webhook private', body: 'The browser talks to my own API route, which checks the input first.' },
   ],
-  evidence: [
-    { type: 'image', src: '/work/mboko/mboko-knowledge-assistant-2.png', w: 1828, h: 861, alt: 'The Mboko Knowledge Assistant interface, second screen', caption: 'Screenshot: second view of the deployed interface.', wide: true },
-    { type: 'image', src: '/work/mboko/workflow-ingestion.png', w: 1084, h: 292, alt: 'n8n ingestion workflow', caption: 'n8n workflow 1: document ingestion.', wide: true },
-    { type: 'image', src: '/work/mboko/workflow-retrieval.png', w: 1113, h: 388, alt: 'n8n retrieval and answer workflow', caption: 'n8n workflow 2: retrieval and answer generation.', wide: true },
-    {
-      type: 'table',
-      title: 'Evaluation set: 47 questions (written; not yet run)',
-      headers: ['Category', 'Questions'],
-      rows: [
-        ['Policy and procedure', '12'], ['Direct fact', '10'], ['Multi-document', '7'],
-        ['Register record', '6'], ['Approval threshold', '3'], ['Unanswerable', '9'],
-      ],
-      source: 'mboko-knowledge-assistant/README.md: no results are published for this set.',
-    },
-    {
-      type: 'code',
-      title: 'Input validation in the chat proxy: src/app/api/chat/route.ts (excerpt)',
-      lang: 'typescript',
-      code: `const { sessionId, message } = (body ?? {}) as Record<string, unknown>;
-if (typeof sessionId !== "string" || !/^[\\w-]{8,100}$/.test(sessionId)) {
-  return fail("A valid sessionId is required.", 400);
-}
-if (typeof message !== "string" || !message.trim()) return fail("Message is required.", 400);
-if (message.length > MAX_MESSAGE_LENGTH) {
-  return fail(\`Messages are limited to \${MAX_MESSAGE_LENGTH} characters.\`, 400);
-}`,
-      source: 'mboko-knowledge-assistant/src/app/api/chat/route.ts',
-    },
-    { type: 'link', label: 'Demo video (55 s) in the repository', href: `${GH}/mboko-knowledge-assistant/blob/main/motion-video/mboko-knowledge-assistant-showcase.mp4`, note: 'Hosted in the repo.' },
+  proof: [
+    { type: 'image', src: '/work/mboko/workflow-retrieval.png', w: 1113, h: 388, alt: 'The n8n retrieval workflow', caption: 'The workflow that finds passages and writes the answer.' },
   ],
-  lessons: {
-    challenges: [
-      'Keeping vectors and queries comparable: both paths must use the same embedding model and dimension (a mismatch produces dimension errors or empty results).',
-      'Ingestion is insert-only, so re-running without clearing the table creates duplicates.',
-    ],
-    learned: [
-      'Grounding is mostly an instruction-and-evaluation problem: a fixed fallback plus a deliberate set of unanswerable questions makes “does it make things up?” testable.',
-      'Without chunk metadata, answers cannot cite sources. That gap is cheap to avoid at ingestion time and awkward to retrofit.',
-    ],
-    limitations: [
-      'No citations, no conversation memory, no published evaluation results.',
-      'The public chat webhook has no authentication or rate limiting.',
-      'The workflows currently depend on an n8n Cloud trial; when it ends the site loads but cannot answer.',
-      'The README’s phase checklist marks the evaluation phase as done while its status table says it has not been run; I treat it as not run.',
-    ],
-    next: [
-      'Store file path and document ID as chunk metadata and return sources with every answer.',
-      'Make ingestion idempotent and trigger it on pushes to documents/.',
-      'Run the 47-question evaluation, then score retrieval separately (did the expected documents appear in the top 5?).',
-      'Add webhook authentication, rate limiting and conversation memory; migrate off the trial.',
-    ],
-  },
+  next: ['Show which document each answer came from.', 'Run the 47 question test set I wrote and publish the scores.'],
 }
 
-/* ─────────────────────────────── 03 · Noura ─────────────────────────────── */
 const noura: CaseStudy = {
   slug: 'noura',
-  num: '03',
   name: 'Noura',
-  category: 'ai',
-  kind: 'Applied ML · full-stack',
-  tagline: 'An explainable risk model behind a Django API, with web and mobile apps.',
-  summary:
-    'My degree capstone: a maternal health app for Cameroon. An XGBoost model trained on DHS Cameroon 2018 survey data returns a risk band and the top SHAP factors through a FastAPI service. A Django REST backend, a React Native app and a React dashboard sit around it. It is a technical project and has not been clinically validated.',
-  domain: 'Maternal health · applied machine learning',
-  status: 'In development',
-  statusNote: 'Backend, ML service, mobile app and web dashboard all exist in the repository. Not clinically validated and not for real patients. The repository README is out of date and still lists the apps as “planned”.',
-  tech: ['Python', 'XGBoost', 'SHAP', 'FastAPI', 'Django REST Framework', 'PostgreSQL', 'Redis', 'Celery', 'React Native (Expo)', 'React + TypeScript', 'i18next'],
-  links: {
-    repo: `${GH}/noura`,
-    demo: 'https://noura-ten.vercel.app',
-  },
-  hero: {
-    kind: 'image',
-    src: '/work/noura/system_architecture.png',
-    w: 3228,
-    h: 2228,
-    alt: 'Noura system architecture diagram: mobile and web clients, Django REST API, FastAPI ML service, PostgreSQL, Redis and Celery workers.',
-    caption: 'The system architecture diagram from the project repository (generated by the project’s own script).',
-  },
-  problem: [
-    'Pregnancy can be isolating and risky, particularly where antenatal care is inconsistent and clinics are hard to find. A pregnant woman benefits from understanding her own risk factors, and a health worker benefits from seeing which patients to prioritise.',
-    'Noura is a student engineering project exploring that idea: a short health form produces a Low / Medium / High reading, a plain-language explanation of what drove it, and nearby clinics when the reading is high. It makes no claim about patients or outcomes. No real-world deployment or clinical testing has taken place.',
-    'Risk labels were engineered from survey indicators using WHO-based rules (see Technical decisions). They are not clinical outcomes, which is why the model must not be read as diagnostic.',
+  tagline: 'A maternal health app that explains its risk results.',
+  status: 'In development, not clinically validated',
+  tech: ['XGBoost', 'SHAP', 'FastAPI', 'Django', 'React', 'React Native'],
+  links: [
+    { label: 'Live demo', href: 'https://noura-ten.vercel.app' },
+    { label: 'Code', href: `${GH}/noura` },
   ],
-  solution: {
-    intro:
-      'Two services behind a role-based API. The Django backend owns identity, data, community and clinics, and asks the stateless FastAPI service for a prediction. If that service is unavailable, it falls back to a rule-based screener so the app keeps working.',
-    implemented: [
-      'XGBoost classifier on 14 features (DHS demographic, antenatal-care and delivery variables plus three engineered features), returning probabilities, a risk band, a confidence value and the top three SHAP factors.',
-      'FastAPI ML microservice with /health and /predict endpoints, the model loaded once at startup.',
-      'Django REST backend split into services: auth, risk assessment, community, messaging, knowledge-hub articles (French/English), notifications, clinic locator and an admin panel, with Swagger/Redoc API documentation.',
-      'Anonymity by design: credentials and the alias/health profile are separate records that are not joined at the API layer.',
-      'Rule-based fallback screener when the ML service is down (10-second timeout on the call).',
-      'React Native (Expo) patient app with check-in form, result screen, symptoms, clinics, learning content and anonymous community; French and English strings.',
-      'React + TypeScript web dashboard with health-worker pages (patients, walk-in check, patient profile) and admin pages (users, content, moderation, facilities, model, analytics).',
-      'Six notebooks documenting data cleaning, label engineering, EDA, feature engineering, training and SHAP analysis.',
-    ],
-    planned: [
-      'Clinical validation: none has been done.',
-      'Improving recall on the Medium class (see evidence).',
-      'Updating the repository README to reflect the apps that now exist.',
-    ],
-  },
+  shot: { src: '/shots/noura.jpg', alt: 'The Noura sign in page for health workers and administrators' },
+  problem: 'Pregnant women benefit from understanding their risk, and health workers from seeing who needs attention first. This is my degree capstone and it is not a diagnostic tool.',
+  built: [
+    'A model trained on the DHS Cameroon 2018 survey that returns low, medium or high risk with the top three reasons.',
+    'A Django API with sign in, roles, community, articles and clinics.',
+    'A mobile app for women in English and French, and a web dashboard for health workers.',
+  ],
   architecture: {
     nodes: [
       { id: 'mob', label: 'Mobile app', sub: 'React Native · patients', col: 0, row: 0, kind: 'ui' },
@@ -421,125 +173,36 @@ const noura: CaseStudy = {
       { from: 'dj', to: 'pg' },
       { from: 'dj', to: 'rd' },
     ],
-    caption:
-      'Simplified from the project’s own architecture diagram (shown in full above). The ML service is stateless and reached over HTTP; the fallback uses the same WHO-based rules as label engineering.',
+    caption: 'The dashed line is the fallback when the model is unavailable.',
   },
-  contribution: [
-    { area: 'AI / ML', text: 'Ran the full pipeline in notebooks and scripts: cleaning DHS data, rule-based label engineering, feature engineering, XGBoost training with class weights and a tuned decision threshold, and SHAP explainer generation.' },
-    { area: 'Backend', text: 'Built the Django REST API as separate apps (auth, risk, community, messaging, blog, notifications, clinic, admin panel) with views → services → repositories → models layering.' },
-    { area: 'API integration', text: 'Django-to-FastAPI prediction call with timeout and fallback; JWT authentication with a custom credential class; Swagger/Redoc documentation.' },
-    { area: 'Frontend', text: 'React Native patient app (Expo Router, i18next, auth/theme/toast contexts) and React + TypeScript dashboard for health workers and admins.' },
-    { area: 'Data processing', text: 'Processed the DHS Cameroon 2018 Women’s Individual Recode data into a modelling dataset; engineered three derived features.' },
-    { area: 'Testing', text: 'Test modules exist per Django app; I have not verified coverage or pass rates, so none are reported here.' },
-    { area: 'Deployment', text: 'Procfiles for the backend and ML service; a web build is on Vercel and a mobile EAS config is present. Production readiness is not claimed.' },
-  ],
   decisions: [
-    { title: 'A separate ML microservice', body: 'The model is loaded once in a stateless FastAPI service and called over HTTP, so model code, dependencies and releases are independent of the Django backend. The response carries a model version for an audit trail.' },
-    { title: 'Explain every prediction', body: 'The service returns the top three SHAP-driven factors with direction (increases / decreases) and the input value, so the app can show why a band was chosen rather than only the band.' },
-    { title: 'Thresholded risk bands', body: 'Served logic: High if P(high) ≥ 0.65; Medium if P(medium) ≥ 0.40 or P(high) ≥ 0.35; otherwise Low. The thresholds live in the model config, not the interface.' },
-    { title: 'Fail soft', body: 'If the ML service is unreachable the backend applies a rule-based screener built from the same WHO-based rules used for labelling, and records the model version as fallback-v1.' },
-    { title: 'Four-layer backend', body: 'Views parse requests and call services; services hold business logic; repositories hold all database queries; models only define schema. Each layer can be tested independently.' },
-    { title: 'Anonymity in the data model', body: 'Registration creates two unjoined records: credentials, and alias plus health data. The community only ever sees an alias.' },
-    { title: 'Labels are rule-engineered', body: 'Risk labels come from a labelling function over survey indicators (for example no antenatal visits, prior pregnancy loss, age and parity combined with protective factors), not from clinical outcomes. This is why the project makes no diagnostic claim.' },
+    { title: 'Explain every result', body: 'Each prediction shows what pushed it up or down.' },
+    { title: 'Keep working when the model is down', body: 'The API falls back to simple rules after ten seconds.' },
+    { title: 'Protect identity', body: 'Login details and health details are stored apart. The community only sees an alias.' },
   ],
-  evidence: [
-    {
-      type: 'table',
-      title: 'Recorded model performance: xgb-v2.0, DHS Cameroon 2018 (held-out test set, n = 1,293; training n = 5,170)',
-      headers: ['Metric', 'Value'],
-      rows: [
-        ['Overall accuracy', '62.6%'],
-        ['Recall: Low', '87.6%'],
-        ['Recall: Medium', '38.0%'],
-        ['Recall: High', '81.2%'],
-      ],
-      source: 'noura/ml_service/models/model_config.json',
-    },
-    { type: 'image', src: '/work/noura/model_evaluation.png', w: 1931, h: 770, alt: 'Model evaluation plots from the Noura repository', caption: 'Model evaluation figure from the repository.', wide: true },
-    { type: 'image', src: '/work/noura/shap_global_importance.png', w: 1473, h: 1030, alt: 'SHAP global feature importance chart', caption: 'SHAP: global feature importance.' },
-    { type: 'image', src: '/work/noura/shap_beeswarm_high_risk.png', w: 1628, h: 1394, alt: 'SHAP beeswarm plot for the high-risk class', caption: 'SHAP: beeswarm plot for the high-risk class.' },
-    {
-      type: 'code',
-      title: 'Risk banding and SHAP factors: ml_service/app/predictor.py (excerpt)',
-      lang: 'python',
-      code: `probs = self.model.predict_proba(row_df)[0]
-
-if probs[2] >= 0.65:
-    risk_level = 'High'
-elif probs[1] >= 0.40 or probs[2] >= 0.35:
-    risk_level = 'Medium'
-else:
-    risk_level = 'Low'
-
-shap_vals = self.explainer.shap_values(row_df)
-sv = shap_vals[:, :, risk_to_idx[risk_level]][0]
-top_idx = np.argsort(np.abs(sv))[::-1][:3]   # top 3 factors`,
-      source: 'noura/ml_service/app/predictor.py',
-    },
-    { type: 'link', label: 'Deployed web build', href: 'https://noura-ten.vercel.app', note: 'Responds (HTTP 200) with the page title “Noura”. Login-gated flows were not exercised.' },
+  proof: [
+    { type: 'table', title: 'On 1,293 held out records', headers: ['Measure', 'Result'], rows: [['Overall accuracy', '63%'], ['High risk recall', '81%'], ['Medium risk recall', '38%']] },
   ],
-  lessons: {
-    challenges: [
-      'Building labels from survey indicators. The model can only be as meaningful as the rules that defined “risk”.',
-      'Class imbalance and the Medium band: tuning the decision threshold improved High recall at the cost of Medium.',
-    ],
-    learned: [
-      'Explainability is a product requirement, not an add-on: it shaped the API response format.',
-      'A layered backend and a stateless model service made it possible to change each independently.',
-    ],
-    limitations: [
-      'Not clinically validated; labels are rule-engineered, so the model reproduces the rules rather than outcomes.',
-      'Medium-class recall is 38%, and overall accuracy is 62.6%. That is enough to demonstrate the pipeline, not to rely on.',
-      'The repository README is stale (apps listed as planned) and the training script’s threshold constant differs from the served thresholds.',
-      'Test coverage and pass rates are unverified.',
-    ],
-    next: [
-      'Reconcile the README with the code and the training script with the served thresholds.',
-      'Evaluate against clinically derived labels with expert input before any real-world use.',
-      'Improve Medium-class recall and report calibration.',
-    ],
-  },
+  next: ['The risk labels come from rules, not clinical outcomes, so it needs expert review before real use.', 'Medium risk recall has to improve.'],
 }
 
-/* ───────────────────── 04 · Automated Order Management ───────────────────── */
 const orders: CaseStudy = {
   slug: 'automated-order-management',
-  num: '04',
-  name: 'Automated Order Management',
-  category: 'automation',
-  kind: 'Business-process automation',
-  tagline: 'Order form in, stock alerts, confirmations and reminders out.',
-  summary:
-    'Orders come in through Jotform and Make files them in Airtable. From there Make sends confirmation emails, low-stock alerts, payment reminders, admin follow-ups and loyalty emails. An Airtable dashboard shows orders, stock and revenue.',
-  domain: 'Small-business order fulfilment',
+  name: 'Order Management',
+  tagline: 'Takes orders from a form, tracks stock and sends the emails automatically.',
   status: 'Deployed',
-  statusNote: 'A live public Make scenario and Airtable dashboard. Built as a demonstration system; no clients, users or business results are claimed.',
   tech: ['Make', 'Airtable', 'Jotform'],
-  links: {
-    demo: 'https://us2.make.com/public/shared-scenario/IZ5i0G4m43B/enhanced-optimized-automated-order-man',
-    extra: [{ label: 'Airtable dashboard', href: 'https://airtable.com/appxqNwa54nRskl01/pagDjSdKGVPwoZzXJ' }],
-  },
-  hero: { kind: 'concept', seed: 4, chips: ['Jotform', 'Make', 'Airtable'] },
-  problem: [
-    'A small business taking orders by form usually has to copy each order into a spreadsheet, check stock by hand, and remember to confirm, chase payment and follow up with returning customers. Each manual step is a place for orders to slip.',
-    'The people affected are the owner or admin handling orders and the customers waiting for a confirmation or a reminder.',
-    'This project shows how those steps can be connected so that an order submission is enough to trigger the rest.',
+  links: [
+    { label: 'Live workflow', href: 'https://us2.make.com/public/shared-scenario/IZ5i0G4m43B/enhanced-optimized-automated-order-man' },
+    { label: 'Dashboard', href: 'https://airtable.com/appxqNwa54nRskl01/pagDjSdKGVPwoZzXJ' },
   ],
-  solution: {
-    intro:
-      'Jotform is the intake point, Make is the integration layer, and Airtable holds orders, customers and inventory. Make scenarios react to new and changed records and send the emails.',
-    implemented: [
-      'Customer orders collected and validated through a Jotform order form.',
-      'Orders, customers and inventory data organised in Airtable by Make.',
-      'Low-stock alert emails sent to administrators.',
-      'Order confirmation emails sent to customers on submission.',
-      'Payment reminder emails for pending orders.',
-      'Order-processing and follow-up reminders sent to admins.',
-      'Loyalty and retention emails triggered for returning customers.',
-      'An Airtable dashboard showing orders, stock levels and revenue.',
-    ],
-    planned: ['Nothing planned is documented for this project.'],
-  },
+  shot: { src: '/shots/orders.jpg', alt: 'The order management scenario on Make' },
+  problem: 'Copying orders into a sheet, checking stock and chasing payments by hand lets things slip.',
+  built: [
+    'Orders collected in Jotform and filed into Airtable by Make.',
+    'Emails for confirmations, low stock, payment reminders, admin follow ups and loyalty.',
+    'An Airtable dashboard for orders, stock and revenue.',
+  ],
   architecture: {
     nodes: [
       { id: 'form', label: 'Jotform', sub: 'order intake + validation', col: 0, row: 1, kind: 'source' },
@@ -554,74 +217,33 @@ const orders: CaseStudy = {
       { from: 'make', to: 'mail', label: 'triggers' },
       { from: 'at', to: 'dash' },
     ],
-    caption:
-      'Drawn from the project description. Module-level routing inside the Make scenario (which filter feeds which email) is not documented in text; see the live scenario link for the exact graph.',
+    caption: 'How an order moves from the form to the emails and dashboard.',
   },
-  contribution: [
-    { area: 'Automation logic', text: 'Designed the Make scenarios covering intake, record creation, stock checks and the five email flows.' },
-    { area: 'Data modelling', text: 'Structured orders, customers and inventory tables in Airtable and built the dashboard.' },
-    { area: 'API integration', text: 'Connected Jotform, Make, Airtable and email delivery through native integrations. No custom backend or frontend code.' },
-    { area: 'Testing / deployment', text: 'Published the scenario publicly and exposed the dashboard. No automated tests apply to this project.' },
-  ],
   decisions: [
-    { title: 'Airtable as the shared data layer', body: 'Orders, customers and stock sit in one relational base, so the dashboard and every automation read the same records.' },
-    { title: 'Event-triggered rather than scheduled where possible', body: 'Confirmations and stock alerts react to the order and inventory records themselves, so customers and admins hear about changes immediately.' },
-    { title: 'Low-code on purpose', body: 'The goal was to prove the integration design and process logic quickly, with an inspectable public scenario, rather than build a custom service.' },
+    { title: 'One source of truth', body: 'Every automation and the dashboard read the same Airtable records.' },
+    { title: 'Low code on purpose', body: 'It proves the process quickly and anyone can inspect the public scenario.' },
   ],
-  evidence: [
-    { type: 'link', label: 'Live public Make scenario', href: 'https://us2.make.com/public/shared-scenario/IZ5i0G4m43B/enhanced-optimized-automated-order-man', note: 'Loads (HTTP 200). This is the authoritative view of the workflow.' },
-    { type: 'link', label: 'Airtable order dashboard', href: 'https://airtable.com/appxqNwa54nRskl01/pagDjSdKGVPwoZzXJ', note: 'Loads (HTTP 200).' },
-  ],
-  lessons: {
-    challenges: ['Keeping several emails independent so a change to one trigger does not affect the others.'],
-    learned: ['Process mapping comes first: the clearest part of the project is the list of states an order can be in and what should happen in each.'],
-    limitations: [
-      'No documented error handling, retry or monitoring design for the scenario.',
-      'Not code-based, so it is not versioned or tested like application code.',
-      'Make, Airtable and Jotform plan limits apply.',
-    ],
-    next: ['Add error handling and run logging to the scenario, and document its module-level logic.'],
-  },
+  proof: [],
+  next: ['Add error handling and run logs to the scenario.'],
 }
 
-/* ───────────────────── 05 · Creator Intelligence ───────────────────── */
 const creators: CaseStudy = {
   slug: 'creator-intelligence-system',
-  num: '05',
-  name: 'User Extraction & Content Creator Intelligence System',
-  category: 'automation',
-  kind: 'Automation & data intelligence',
+  name: 'Creator Intelligence System',
   tagline: 'Pulls creator profiles from YouTube and X into one Airtable database.',
-  summary:
-    'Two Make scenarios extract creator data from YouTube and X. The data is cleaned into one structure and stored in a central Airtable base, with dashboards for engagement, niche and growth. The idea is to compare creators for campaigns or partnerships.',
-  domain: 'Data extraction · creator analytics',
   status: 'Deployed',
-  statusNote: 'Public Make scenarios and a live Airtable dashboard exist. Built as a demonstration; no campaign results or users are claimed.',
-  tech: ['Make', 'Airtable', 'YouTube data extraction', 'X (Twitter) data extraction'],
-  links: {
-    demo: 'https://airtable.com/appNVy0oVwZJ4F6RU/pagN3G1iNuJE98uZE',
-    extra: [
-      { label: 'Make scenario: YouTube extraction', href: 'https://us2.make.com/public/shared-scenario/qMMGAvBIiBW/extract-you-tube' },
-      { label: 'Make scenario: X extraction', href: 'https://us2.make.com/public/shared-scenario/wIgzGiCJumb/extract-x-formerly-twitter' },
-    ],
-  },
-  hero: { kind: 'concept', seed: 9, chips: ['YouTube', 'X', 'Airtable'] },
-  problem: [
-    'Finding good creators for a campaign means looking across platforms, copying profile details by hand and judging them inconsistently. Data from different platforms arrives in different shapes, so it cannot be compared directly.',
-    'The people affected are marketing or partnership teams evaluating creators. Pulling the data into one structured place makes comparison possible.',
+  tech: ['Make', 'Airtable'],
+  links: [
+    { label: 'Dashboard', href: 'https://airtable.com/appNVy0oVwZJ4F6RU/pagN3G1iNuJE98uZE' },
+    { label: 'YouTube scenario', href: 'https://us2.make.com/public/shared-scenario/qMMGAvBIiBW/extract-you-tube' },
+    { label: 'X scenario', href: 'https://us2.make.com/public/shared-scenario/wIgzGiCJumb/extract-x-formerly-twitter' },
   ],
-  solution: {
-    intro:
-      'Platform-specific Make scenarios extract the data. Enrichment and normalisation bring the two sources into one shape, and Airtable stores it as a central creator database with dashboards on top.',
-    implemented: [
-      'A Make scenario that extracts creator data from YouTube.',
-      'A Make scenario that extracts creator data from X (Twitter).',
-      'Data enrichment and normalisation so profiles from both platforms share one structure.',
-      'A centralised creator database in Airtable.',
-      'Dashboards analysing engagement, niches and growth indicators.',
-    ],
-    planned: ['Nothing planned is documented for this project.'],
-  },
+  problem: 'Comparing creators across platforms by hand is slow and inconsistent.',
+  built: [
+    'One Make scenario each for YouTube and X.',
+    'Cleaning steps that give both sources the same shape.',
+    'An Airtable database with dashboards for engagement, niche and growth.',
+  ],
   architecture: {
     nodes: [
       { id: 'yt', label: 'YouTube', sub: 'creator data', col: 0, row: 0, kind: 'source' },
@@ -638,71 +260,26 @@ const creators: CaseStudy = {
       { from: 'm2', to: 'db', label: 'records' },
       { from: 'db', to: 'dash' },
     ],
-    caption:
-      'Drawn from the GitHub profile README, which lists one Make scenario per platform feeding one Airtable database. The data model (fields, tables) is not documented in text; see the dashboard for what is tracked.',
+    caption: 'One scenario per platform, one shared database.',
   },
-  contribution: [
-    { area: 'Automation logic', text: 'Built the two extraction scenarios and the enrichment/normalisation steps in Make.' },
-    { area: 'Data modelling', text: 'Designed the Airtable structure for a single, centralised creator database.' },
-    { area: 'Data processing', text: 'Normalised platform-specific payloads into one record shape.' },
-    { area: 'Analytics', text: 'Built Airtable dashboards for engagement, niche and growth analysis.' },
-  ],
-  decisions: [
-    { title: 'One scenario per platform', body: 'Each platform’s API shape and quirks stay isolated in its own scenario; they converge only at the normalised Airtable record.' },
-    { title: 'Normalise before storing', body: 'Doing enrichment and normalisation in the pipeline means the dashboard compares like with like.' },
-  ],
-  evidence: [
-    { type: 'link', label: 'Creator analytics dashboard', href: 'https://airtable.com/appNVy0oVwZJ4F6RU/pagN3G1iNuJE98uZE', note: 'Loads (HTTP 200).' },
-    { type: 'link', label: 'Make scenario: YouTube extraction', href: 'https://us2.make.com/public/shared-scenario/qMMGAvBIiBW/extract-you-tube', note: 'Loads (HTTP 200).' },
-    { type: 'link', label: 'Make scenario: X extraction', href: 'https://us2.make.com/public/shared-scenario/wIgzGiCJumb/extract-x-formerly-twitter', note: 'Loads (HTTP 200).' },
-  ],
-  lessons: {
-    challenges: ['Reconciling two platforms’ different data shapes into one record structure.'],
-    learned: ['Normalisation decisions made early determine which comparisons the dashboard can honestly make.'],
-    limitations: [
-      'Depends on third-party platform access and Make operation limits.',
-      'Data-source terms and rate limits for X and YouTube apply and are not documented in the project.',
-      'Not documented: error handling, scheduling frequency, field-level schema.',
-    ],
-    next: ['Document the schema and run frequency, and add error handling and logging.'],
-  },
+  decisions: [{ title: 'Clean before storing', body: 'The dashboard then compares like with like.' }],
+  proof: [],
+  next: ['Document the fields and how often it runs, and add error handling.'],
 }
 
-/* ─────────────────────────────── 06 · MEMO ─────────────────────────────── */
 const memo: CaseStudy = {
   slug: 'memo-file-sharing',
-  num: '06',
-  name: 'MEMO: Local Network File Sharing',
-  category: 'software',
-  kind: 'Desktop application · networking',
-  tagline: 'A desktop app that shares files between machines on the same network.',
-  summary:
-    'A Python and Tkinter app. Each copy runs a small TCP file server in a background thread, scans the subnet for other copies, and lists and downloads what they share. It also has shared folders, a private device list and a history tab.',
-  domain: 'Local-network file transfer',
+  name: 'MEMO File Sharing',
+  tagline: 'A desktop app that shares files between computers on the same network.',
   status: 'Prototype',
-  statusNote: 'Works as a desktop prototype, from a single commit. The deployed Vercel link in the repository returns 404, so it is not presented as a demo.',
-  tech: ['Python', 'Tkinter', 'sv_ttk', 'Pillow', 'socket', 'threading', 'zipfile'],
-  links: { repo: `${GH}/file-sharing-app` },
-  hero: { kind: 'concept', seed: 14, chips: ['TCP', 'Peers', 'Folders'] },
-  problem: [
-    'Moving a file between two computers on the same Wi-Fi usually means a cable, a USB drive or an upload to a cloud service and back. That is slow and, for large files, wasteful when both machines are a few metres apart.',
-    'MEMO explores a direct approach: each machine shares a folder and serves it to peers on the local network, with a simple public / private mode.',
+  tech: ['Python', 'Tkinter', 'Sockets'],
+  links: [{ label: 'Code', href: `${GH}/file-sharing-app` }],
+  problem: 'Moving a file between two nearby computers should not need a USB stick or the cloud.',
+  built: [
+    'A small file server inside each copy of the app.',
+    'A network scan that finds other copies, then lists and downloads their files.',
+    'Shared folders, a trusted device list and a history tab.',
   ],
-  solution: {
-    intro:
-      'The application is a single-file Tkinter program. The interface drives local file operations and a small custom protocol; a background thread serves requests from other instances.',
-    implemented: [
-      'Public and private sharing modes with an animated toggle.',
-      'Share files into a shared directory; create folders, add files to them and toggle folder visibility.',
-      'Folder transfers are zipped on the fly, streamed and the temporary archive removed.',
-      'Subnet scan: probes addresses 1 to 254 on the local subnet concurrently for a listening peer.',
-      'Browse a peer’s shared list and download files or folders.',
-      'A private device list, manual device entry and a connection test.',
-      'A sharing history tab and logging.',
-      'sv_ttk theme and Pillow-based assets.',
-    ],
-    planned: ['Server-side enforcement of the private device list and stronger security (see limitations).'],
-  },
   architecture: {
     nodes: [
       { id: 'ui', label: 'Tkinter UI', sub: 'Files · Devices · Private · History', col: 0, row: 1, kind: 'ui' },
@@ -719,101 +296,28 @@ const memo: CaseStudy = {
       { from: 'srv', to: 'peer', label: 'file list · download' },
       { from: 'scan', to: 'peer', label: 'TCP probe' },
     ],
-    caption: 'Derived from main.py. Requests: REQUEST_FILE_LIST, DOWNLOAD:<name> and TEST_CONNECTION.',
+    caption: 'Each copy of the app both serves and downloads files.',
   },
-  contribution: [
-    { area: 'Application development', text: 'Designed and wrote the whole application: UI layout, tabs, theming and animations.' },
-    { area: 'Networking', text: 'Designed the small request protocol and implemented the server thread, scanner and download client.' },
-    { area: 'State & file operations', text: 'Folder tracking and visibility, copy/delete operations, history log and private device list.' },
-    { area: 'Packaging', text: 'setup.py and a shortcut script for installation.' },
-    { area: 'Testing / deployment', text: 'No automated tests. Distributed as source via GitHub.' },
-  ],
-  decisions: [
-    { title: 'Raw sockets instead of HTTP', body: 'A tiny request set over TCP keeps the program dependency-free for networking and exposes the mechanics of framing, streaming and threads.' },
-    { title: 'Length-prefixed streaming', body: 'A download sends an 8-byte big-endian size (struct "!Q") and then 4 KB chunks, so the receiver knows how much to read and large files never load fully into memory.' },
-    { title: 'Zip folders on demand', body: 'Directories are zipped to a temporary archive, streamed with the same protocol, then deleted.' },
-    { title: 'One thread per probe, with a short timeout', body: 'The scan starts a thread per host with a 100 ms connect timeout so the subnet is checked in roughly one timeout period.' },
-  ],
-  evidence: [
-    {
-      type: 'code',
-      title: 'Request handling in the server thread: main.py (excerpt)',
-      lang: 'python',
-      code: `data = conn.recv(1024)
-if data == b"REQUEST_FILE_LIST":
-    file_list = self.share_file_list()
-    conn.sendall(file_list.encode())
-elif data.startswith(b"DOWNLOAD:"):
-    item_name = data[9:].decode()
-    self.handle_download(conn, item_name)
-elif data == b"TEST_CONNECTION":
-    conn.sendall(b"CONNECTION_OK")`,
-      source: 'file-sharing-app/main.py',
-    },
-    {
-      type: 'code',
-      title: 'Length-prefixed streaming: main.py (excerpt)',
-      lang: 'python',
-      code: `file_size = os.path.getsize(item_path)
-conn.sendall(struct.pack("!Q", file_size))
-
-with open(item_path, "rb") as f:
-    while True:
-        chunk = f.read(4096)
-        if not chunk:
-            break
-        conn.sendall(chunk)`,
-      source: 'file-sharing-app/main.py',
-    },
-  ],
-  lessons: {
-    challenges: ['Doing network I/O and the scan off the UI thread so the interface stays responsive.', 'Designing a protocol with just enough framing to stream large files.'],
-    learned: ['How quickly security gaps appear once a program listens on a port (see limitations).'],
-    limitations: [
-      'Private mode is enforced in the interface only: the access check compares the local machine’s own address, not the connecting peer’s, and the server does not consult the device list.',
-      'The requested item name is joined to the shared directory without normalisation, so path handling needs hardening.',
-      'No encryption or authentication; it should only be used on a trusted network.',
-      'The deployed Vercel link returns 404 and is unrelated to a desktop app, so it is not linked as a demo.',
-      'Committed __pycache__ and .idea files; single commit.',
-    ],
-    next: ['Enforce the private list server-side by peer address, validate paths, and add transport encryption and device authentication.'],
-  },
+  decisions: [{ title: 'Stream large files', body: 'Files are sent in small pieces so they never sit fully in memory.' }],
+  proof: [],
+  next: ['It is not encrypted and private mode needs to be enforced by the server, so use it on trusted networks only.'],
 }
 
-/* ───────────────────────────── 07 · WeatherSphere ───────────────────────────── */
 const weather: CaseStudy = {
   slug: 'weathersphere',
-  num: '07',
   name: 'WeatherSphere',
-  category: 'software',
-  kind: 'Full-stack web application',
-  tagline: 'A weather blog: people post local conditions, anyone can search a city.',
-  summary:
-    'A React app where visitors post weather reports for their area into a live feed, and search current weather for any city. Reports are stored in Firebase Firestore and update in real time. City search uses the OpenWeatherMap API.',
-  domain: 'Community weather reports',
+  tagline: 'A weather blog where people post local conditions and search any city.',
   status: 'Deployed',
-  statusNote: 'Live on Vercel (loads, HTTP 200). A small project; authentication was removed in the latest redesign.',
-  tech: ['React 18', 'Vite', 'React Router', 'Firebase Firestore', 'OpenWeatherMap API', 'Vercel', 'JavaScript'],
-  links: { repo: `${GH}/WeatherSphere`, demo: 'https://weather-sphere-theta.vercel.app' },
-  hero: { kind: 'concept', seed: 21, chips: ['Reports', 'Search', 'Firestore'] },
-  problem: [
-    'Official forecasts describe regions; they say little about what it is like on a particular street right now. A shared feed of short, human reports can fill that gap, alongside a quick way to look up measured conditions for a city.',
-    'WeatherSphere is a small full-stack exercise in exactly that: user-generated content with a real-time database and a third-party data API.',
+  tech: ['React', 'Firebase', 'OpenWeatherMap'],
+  links: [
+    { label: 'Live demo', href: 'https://weather-sphere-theta.vercel.app' },
+    { label: 'Code', href: `${GH}/WeatherSphere` },
   ],
-  solution: {
-    intro:
-      'Three routes (home feed, weather search, about) in a React Router single-page app. The feed reads and writes Firestore; search calls OpenWeatherMap.',
-    implemented: [
-      'Home feed of weather reports ordered by creation time, updating live through a Firestore snapshot listener.',
-      'A report form (name, location, condition, temperature with °C/°F unit, description) that writes to Firestore.',
-      'Filtering and searching the feed.',
-      'City weather search against the OpenWeatherMap current-weather endpoint, with distinct “city not found” and “service unreachable” error states.',
-      'About page and a 404 page.',
-    ],
-    planned: [
-      'Authentication: sign-in and sign-up pages and an account-based posts page exist in the source, but the latest commit removed authentication and they are not routed. They are treated as not implemented.',
-    ],
-  },
+  problem: 'Forecasts cover regions. They do not say what it is like on your street right now.',
+  built: [
+    'A live feed of weather reports posted by visitors.',
+    'City search with clear messages when something goes wrong.',
+  ],
   architecture: {
     nodes: [
       { id: 'spa', label: 'React SPA', sub: 'Vite · React Router', col: 0, row: 1, kind: 'ui' },
@@ -825,120 +329,16 @@ const weather: CaseStudy = {
       { from: 'fs', to: 'spa', label: 'live snapshot', dashed: true },
       { from: 'spa', to: 'owm', label: 'city query' },
     ],
-    caption: 'Derived from the source. The browser talks directly to both services; there is no custom backend.',
+    caption: 'The browser talks to both services directly.',
   },
-  contribution: [
-    { area: 'Frontend', text: 'Built the full React interface: feed, report form, filters, search page and styling.' },
-    { area: 'Data handling', text: 'Modelled report documents and subscribed the UI to live Firestore updates.' },
-    { area: 'API integration', text: 'Integrated OpenWeatherMap with explicit error handling for unknown cities and unreachable service.' },
-    { area: 'Deployment', text: 'Deployed on Vercel with a Vite build.' },
-    { area: 'Backend', text: 'No custom backend; Firebase is used as a managed backend.' },
-    { area: 'Testing', text: 'Only the default test scaffold is present.' },
-  ],
-  decisions: [
-    { title: 'Firestore for the feed', body: 'A snapshot listener means new reports appear without polling or a custom server, which fits a small real-time feed.' },
-    { title: 'Remove authentication in the redesign', body: 'The latest commit (“redesign weather app and remove authentication”) lowers the barrier to posting. The trade-off is that posts are unauthenticated.' },
-    { title: 'Explicit error states', body: 'Search separates “City not found” from “Could not reach the weather service”, so users know whether to retype or retry.' },
-  ],
-  evidence: [
-    {
-      type: 'code',
-      title: 'Live feed subscription: Home.jsx (excerpt)',
-      lang: 'javascript',
-      code: `const q = query(collection(db, 'reports'), orderBy('createdAt', 'desc'));`,
-      source: 'WeatherSphere/user-blog/src/pages/Home.jsx',
-    },
-    {
-      type: 'code',
-      title: 'Weather search error handling: Weatherapp.jsx (excerpt)',
-      lang: 'javascript',
-      code: `const data = await res.json();
-if (data.cod !== 200) {
-  setError('City not found. Check the name and try again.');
-  setWeather(null);
-} else {
-  setWeather(data);
-}
-} catch {
-  setError('Could not reach the weather service.');
-}`,
-      source: 'WeatherSphere/user-blog/src/pages/Weatherapp.jsx',
-    },
-    { type: 'link', label: 'Live application', href: 'https://weather-sphere-theta.vercel.app', note: 'Loads (HTTP 200).' },
-  ],
-  lessons: {
-    challenges: ['Keeping a live feed consistent with the posting form and filters.'],
-    learned: ['A managed backend removes server work but moves security entirely into database rules and key handling.'],
-    limitations: [
-      'The OpenWeatherMap key and Firebase config are in the client source of a public repository. Firebase web config is designed to be public if security rules are right (not verified here); the OpenWeatherMap key should be rotated and proxied.',
-      'No authentication on posting; no moderation.',
-      'No tests beyond the default scaffold; unused authentication code remains in the repository.',
-    ],
-    next: ['Proxy the weather API behind a server function, restore optional authentication with Firestore security rules, and add moderation.'],
-  },
+  decisions: [{ title: 'No server of my own', body: 'Firestore pushes new reports to the page as they arrive.' }],
+  proof: [],
+  next: ['Bring back sign in, add moderation and move the weather request behind a server.'],
 }
 
 export const caseStudies: CaseStudy[] = [repopilot, mboko, noura, orders, creators, memo, weather]
-
-// Cards on the Projects page, in order. `art` picks the CSS/SVG illustration.
-export interface Card {
-  name: string
-  art: 'labels' | 'chat' | 'bars' | 'flow' | 'plan'
-  status: string
-  sentence: string
-  links: { label: string; href: string }[]
-}
-
-const links = (c: CaseStudy, demoLabel = 'Live demo') => [
-  { label: 'Case study', href: `/work/${c.slug}` },
-  ...(c.links.repo ? [{ label: 'Code', href: c.links.repo }] : []),
-  ...(c.links.demo ? [{ label: demoLabel, href: c.links.demo }] : []),
-]
-
-export const cards: Card[] = [
-  {
-    name: 'RepoPilot',
-    art: 'labels',
-    status: 'MVP',
-    sentence: 'Sorts new GitHub issues with AI and sends build failure alerts to Telegram.',
-    links: links(repopilot),
-  },
-  {
-    name: 'Mboko Assistant',
-    art: 'chat',
-    status: 'MVP',
-    sentence: 'Answers questions from company documents, and says so when it doesn’t know.',
-    links: links(mboko),
-  },
-  {
-    name: 'Noura',
-    art: 'bars',
-    status: 'In development, not clinically validated',
-    sentence: 'Explainable machine learning for maternal health.',
-    links: links(noura),
-  },
-  {
-    name: 'Order Management',
-    art: 'flow',
-    status: 'Deployed',
-    sentence: 'Takes orders from a form, tracks stock and sends the emails automatically.',
-    links: links(orders, 'Live workflow'),
-  },
-  {
-    // Wording follows the repository README: forms rather than plain English, and only Gmail is real.
-    name: 'Dispatch',
-    art: 'plan',
-    status: 'MVP',
-    sentence: 'Helps a small business set up email tasks, check the plan and approve it before anything is sent.',
-    links: [
-      { label: 'Code', href: `${GH}/Dispatch-AI` },
-      { label: 'Live demo', href: 'https://dispatch-ai-one.vercel.app' },
-    ],
-  },
-]
-
-export const olderCases = [creators, memo, weather]
 export const getCase = (slug: string) => caseStudies.find((c) => c.slug === slug)
+export const olderCases = [creators, memo, weather]
 
 /* ─────────── Compact entries (no case study) ─────────── */
 
@@ -1053,5 +453,40 @@ export const archive: Compact[] = [
     status: 'In development',
     tech: ['React Native', 'TypeScript', 'FastAPI'],
     repo: `${GH}/selah-bible-learning-app`,
+  },
+]
+
+// Cards on the Projects page, in order.
+export interface Card {
+  name: string
+  shot: { src: string; alt: string }
+  status: string
+  sentence: string
+  links: { label: string; href: string }[]
+}
+
+const card = (c: CaseStudy): Card => ({
+  name: c.name,
+  shot: c.shot!,
+  status: c.status,
+  sentence: c.tagline,
+  links: [{ label: 'Case study', href: `/work/${c.slug}` }, ...c.links.filter((l) => l.label !== 'Dashboard')],
+})
+
+export const cards: Card[] = [
+  { ...card(repopilot), sentence: 'Sorts new GitHub issues with AI and sends build failure alerts to Telegram.' },
+  card(mboko),
+  { ...card(noura), sentence: 'Explainable machine learning for maternal health.' },
+  card(orders),
+  {
+    // Wording follows the repository README: forms rather than plain English, and only Gmail is real.
+    name: 'Dispatch',
+    shot: { src: '/shots/dispatch.jpg', alt: 'The Dispatch demo with a list of tasks to try' },
+    status: 'MVP',
+    sentence: 'Helps a small business set up email tasks, check the plan and approve it before anything is sent.',
+    links: [
+      { label: 'Live demo', href: 'https://dispatch-ai-one.vercel.app' },
+      { label: 'Code', href: `${GH}/Dispatch-AI` },
+    ],
   },
 ]
