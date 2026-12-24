@@ -7,13 +7,13 @@ const GY = 30
 const PAD = 16
 
 const palette: Record<NonNullable<DiagramNode['kind']>, { fill: string; stroke: string }> = {
-  source: { fill: '#f4f3ee', stroke: '#141513' },
-  process: { fill: '#ffffff', stroke: '#141513' },
-  ai: { fill: '#dde6de', stroke: '#3d5a47' },
-  store: { fill: '#e6e5dc', stroke: '#141513' },
-  out: { fill: '#ffffff', stroke: '#77766f' },
-  ui: { fill: '#141513', stroke: '#141513' },
-  aux: { fill: '#f4f3ee', stroke: '#77766f' },
+  source: { fill: '#F7EEE4', stroke: '#2B1810' },
+  process: { fill: '#FFF9F2', stroke: '#2B1810' },
+  ai: { fill: '#E5CDB3', stroke: '#7A4B2A' },
+  store: { fill: '#EFDFCD', stroke: '#2B1810' },
+  out: { fill: '#FFF9F2', stroke: '#7A4B2A' },
+  ui: { fill: '#2B1810', stroke: '#2B1810' },
+  aux: { fill: '#F7EEE4', stroke: '#7A4B2A' },
 }
 
 function wrap(text: string, max: number): string[] {
@@ -70,20 +70,20 @@ export default function Diagram({ nodes, edges, title, caption }: { nodes: Diagr
         <svg viewBox={`0 0 ${width} ${height}`} style={{ minWidth: Math.round(width * 0.8) }} role="img" aria-label={`${title}. ${nodes.map((n) => n.label).join(', ')}.`}>
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 1 L9 5 L0 9 z" fill="#141513" />
+              <path d="M0 1 L9 5 L0 9 z" fill="#2B1810" />
             </marker>
           </defs>
           {paths.map(({ d, e, i }) => (
-            <path key={i} d={d} fill="none" stroke="#141513" strokeWidth={1.4} strokeDasharray={e.dashed ? '5 5' : undefined} markerEnd="url(#arrow)" opacity={0.8} />
+            <path key={i} d={d} fill="none" stroke="#2B1810" strokeWidth={1.4} strokeDasharray={e.dashed ? '5 5' : undefined} markerEnd="url(#arrow)" opacity={0.8} />
           ))}
           {nodes.map((n) => {
             const p = pos(n)
             const c = palette[n.kind ?? 'process']
-            const ink = n.kind === 'ui' ? '#f4f3ee' : '#141513'
-            const sub = n.kind === 'ui' ? '#cfccc2' : '#55544e'
+            const ink = n.kind === 'ui' ? '#F7EEE4' : '#2B1810'
+            const sub = n.kind === 'ui' ? '#E5CDB3' : '#2B1810'
             return (
               <g key={n.id}>
-                <rect x={p.x} y={p.y} width={W} height={H} rx={4} fill={c.fill} stroke={c.stroke} strokeWidth={1.4} strokeDasharray={n.kind === 'aux' ? '4 4' : undefined} />
+                <rect x={p.x} y={p.y} width={W} height={H} rx={14} fill={c.fill} stroke={c.stroke} strokeWidth={1.4} strokeDasharray={n.kind === 'aux' ? '4 4' : undefined} />
                 {(() => {
                   const ll = wrap(n.label, 22)
                   const sl = n.sub ? wrap(n.sub, 26) : []
@@ -95,7 +95,7 @@ export default function Diagram({ nodes, edges, title, caption }: { nodes: Diagr
                         <text key={`a${k}`} x={p.x + 12} y={p.y + y + k * 16} fontSize={13} fontWeight={600} fill={ink} fontFamily="var(--f-body)">{t}</text>
                       ))}
                       {sl.map((t, k) => (
-                        <text key={`b${k}`} x={p.x + 12} y={p.y + y + ll.length * 16 + 4 + k * 13 - 1} fontSize={10} fill={sub} fontFamily="var(--f-mono)">{t}</text>
+                        <text key={`b${k}`} x={p.x + 12} y={p.y + y + ll.length * 16 + 4 + k * 13 - 1} fontSize={10} fill={sub} fontFamily="var(--f-body)">{t}</text>
                       ))}
                     </>
                   )
@@ -106,8 +106,8 @@ export default function Diagram({ nodes, edges, title, caption }: { nodes: Diagr
           {paths.map(({ lx, ly, e, i }) =>
             e.label ? (
               <g key={`l${i}`}>
-                <rect x={lx - e.label.length * 3.1 - 5} y={ly - 9} width={e.label.length * 6.2 + 10} height={17} fill="#f4f3ee" opacity={0.95} rx={2} />
-                <text x={lx} y={ly + 3.5} fontSize={10.5} textAnchor="middle" fill="#3b3a36" fontFamily="var(--f-mono)">
+                <rect x={lx - e.label.length * 3.1 - 5} y={ly - 9} width={e.label.length * 6.2 + 10} height={17} fill="#F7EEE4" opacity={0.95} rx={2} />
+                <text x={lx} y={ly + 3.5} fontSize={10.5} textAnchor="middle" fill="#2B1810" fontFamily="var(--f-body)">
                   {e.label}
                 </text>
               </g>
@@ -115,7 +115,7 @@ export default function Diagram({ nodes, edges, title, caption }: { nodes: Diagr
           )}
         </svg>
       </div>
-      <figcaption className="figcap">{caption}</figcaption>
+      <figcaption className="small">{caption}</figcaption>
       <details className="diagram-text">
         <summary>Text alternative</summary>
         <ul>

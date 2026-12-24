@@ -19,7 +19,6 @@ export type Evidence =
   | { type: 'code'; title: string; lang: string; code: string; source: string }
   | { type: 'table'; title: string; headers: string[]; rows: string[][]; source: string }
   | { type: 'link'; label: string; href: string; note: string }
-  | { type: 'missing'; text: string }
 
 export type DiagramNode = {
   id: string
@@ -42,7 +41,6 @@ export interface CaseStudy {
   domain: string
   status: Status
   statusNote: string
-  updated: string
   tech: string[]
   links: { repo?: string; demo?: string; extra?: { label: string; href: string }[] }
   hero: { kind: 'image'; src: string; w: number; h: number; alt: string; caption: string } | { kind: 'concept'; seed: number; chips: string[] }
@@ -70,7 +68,6 @@ const repopilot: CaseStudy = {
   domain: 'Developer operations · repository maintenance',
   status: 'MVP',
   statusNote: 'Working end to end on n8n Cloud. Several hardening items are still open on the roadmap.',
-  updated: 'October 2026',
   tech: ['n8n', 'Groq API', 'openai/gpt-oss-120b', 'GitHub Webhooks & REST API', 'Telegram Bot API', 'n8n Data Tables', 'Python (evaluation)'],
   links: { repo: `${GH}/RepoPilot`, extra: [{ label: 'Preceded by: n8n Academy Foundations', href: `${GH}/n8n-academy-foundations` }] },
   hero: {
@@ -224,7 +221,6 @@ const mboko: CaseStudy = {
   domain: 'Internal knowledge management',
   status: 'MVP',
   statusNote: 'Live and working. Citations, published evaluation results, authentication and sustainable hosting are not done yet.',
-  updated: 'October 2026',
   tech: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'n8n Cloud', 'Supabase (Postgres + pgvector)', 'Cohere embed-multilingual-v3.0', 'Groq openai/gpt-oss-20b', 'Vercel'],
   links: {
     repo: `${GH}/mboko-knowledge-assistant`,
@@ -370,7 +366,6 @@ const noura: CaseStudy = {
   domain: 'Maternal health · applied machine learning',
   status: 'In development',
   statusNote: 'Backend, ML service, mobile app and web dashboard all exist in the repository. Not clinically validated and not for real patients. The repository README is out of date and still lists the apps as “planned”.',
-  updated: 'July 2026',
   tech: ['Python', 'XGBoost', 'SHAP', 'FastAPI', 'Django REST Framework', 'PostgreSQL', 'Redis', 'Celery', 'React Native (Expo)', 'React + TypeScript', 'i18next'],
   links: {
     repo: `${GH}/noura`,
@@ -519,7 +514,6 @@ const orders: CaseStudy = {
   domain: 'Small-business order fulfilment',
   status: 'Deployed',
   statusNote: 'A live public Make scenario and Airtable dashboard. Built as a demonstration system; no clients, users or business results are claimed.',
-  updated: '2025',
   tech: ['Make', 'Airtable', 'Jotform'],
   links: {
     demo: 'https://us2.make.com/public/shared-scenario/IZ5i0G4m43B/enhanced-optimized-automated-order-man',
@@ -577,7 +571,6 @@ const orders: CaseStudy = {
   evidence: [
     { type: 'link', label: 'Live public Make scenario', href: 'https://us2.make.com/public/shared-scenario/IZ5i0G4m43B/enhanced-optimized-automated-order-man', note: 'Loads (HTTP 200). This is the authoritative view of the workflow.' },
     { type: 'link', label: 'Airtable order dashboard', href: 'https://airtable.com/appxqNwa54nRskl01/pagDjSdKGVPwoZzXJ', note: 'Loads (HTTP 200).' },
-    { type: 'missing', text: 'Placeholder: add screenshots of the Make scenario canvas and the Airtable dashboard to /public/work/orders/. None are stored in my repositories, so none are shown here.' },
   ],
   lessons: {
     challenges: ['Keeping several emails independent so a change to one trigger does not affect the others.'],
@@ -604,7 +597,6 @@ const creators: CaseStudy = {
   domain: 'Data extraction · creator analytics',
   status: 'Deployed',
   statusNote: 'Public Make scenarios and a live Airtable dashboard exist. Built as a demonstration; no campaign results or users are claimed.',
-  updated: '2025',
   tech: ['Make', 'Airtable', 'YouTube data extraction', 'X (Twitter) data extraction'],
   links: {
     demo: 'https://airtable.com/appNVy0oVwZJ4F6RU/pagN3G1iNuJE98uZE',
@@ -663,7 +655,6 @@ const creators: CaseStudy = {
     { type: 'link', label: 'Creator analytics dashboard', href: 'https://airtable.com/appNVy0oVwZJ4F6RU/pagN3G1iNuJE98uZE', note: 'Loads (HTTP 200).' },
     { type: 'link', label: 'Make scenario: YouTube extraction', href: 'https://us2.make.com/public/shared-scenario/qMMGAvBIiBW/extract-you-tube', note: 'Loads (HTTP 200).' },
     { type: 'link', label: 'Make scenario: X extraction', href: 'https://us2.make.com/public/shared-scenario/wIgzGiCJumb/extract-x-formerly-twitter', note: 'Loads (HTTP 200).' },
-    { type: 'missing', text: 'Placeholder: add screenshots of the dashboard and the Airtable field schema to /public/work/creators/. Only link-level evidence is verifiable from my repositories.' },
   ],
   lessons: {
     challenges: ['Reconciling two platforms’ different data shapes into one record structure.'],
@@ -690,7 +681,6 @@ const memo: CaseStudy = {
   domain: 'Local-network file transfer',
   status: 'Prototype',
   statusNote: 'Works as a desktop prototype, from a single commit. The deployed Vercel link in the repository returns 404, so it is not presented as a demo.',
-  updated: 'January 2025',
   tech: ['Python', 'Tkinter', 'sv_ttk', 'Pillow', 'socket', 'threading', 'zipfile'],
   links: { repo: `${GH}/file-sharing-app` },
   hero: { kind: 'concept', seed: 14, chips: ['TCP', 'Peers', 'Folders'] },
@@ -705,7 +695,7 @@ const memo: CaseStudy = {
       'Public and private sharing modes with an animated toggle.',
       'Share files into a shared directory; create folders, add files to them and toggle folder visibility.',
       'Folder transfers are zipped on the fly, streamed and the temporary archive removed.',
-      'Subnet scan: probes addresses 1–254 on the local subnet concurrently for a listening peer.',
+      'Subnet scan: probes addresses 1 to 254 on the local subnet concurrently for a listening peer.',
       'Browse a peer’s shared list and download files or folders.',
       'A private device list, manual device entry and a connection test.',
       'A sharing history tab and logging.',
@@ -718,7 +708,7 @@ const memo: CaseStudy = {
       { id: 'ui', label: 'Tkinter UI', sub: 'Files · Devices · Private · History', col: 0, row: 1, kind: 'ui' },
       { id: 'dir', label: 'Shared directory', sub: 'shutil · folders · visibility', col: 1, row: 0, kind: 'store' },
       { id: 'srv', label: 'TCP file server', sub: 'background thread', col: 1, row: 1, kind: 'process' },
-      { id: 'scan', label: 'Network scanner', sub: 'subnet probe · 1–254', col: 1, row: 2, kind: 'process' },
+      { id: 'scan', label: 'Network scanner', sub: 'subnet probe · 1 to 254', col: 1, row: 2, kind: 'process' },
       { id: 'peer', label: 'Peer instance', sub: 'another MEMO on the LAN', col: 2, row: 1, kind: 'source' },
     ],
     edges: [
@@ -775,7 +765,6 @@ with open(item_path, "rb") as f:
         conn.sendall(chunk)`,
       source: 'file-sharing-app/main.py',
     },
-    { type: 'missing', text: 'Placeholder: add desktop screenshots of the Files, Devices and History tabs to /public/work/memo/. None are stored in the repository.' },
   ],
   lessons: {
     challenges: ['Doing network I/O and the scan off the UI thread so the interface stays responsive.', 'Designing a protocol with just enough framing to stream large files.'],
@@ -804,7 +793,6 @@ const weather: CaseStudy = {
   domain: 'Community weather reports',
   status: 'Deployed',
   statusNote: 'Live on Vercel (loads, HTTP 200). A small project; authentication was removed in the latest redesign.',
-  updated: 'May 2026',
   tech: ['React 18', 'Vite', 'React Router', 'Firebase Firestore', 'OpenWeatherMap API', 'Vercel', 'JavaScript'],
   links: { repo: `${GH}/WeatherSphere`, demo: 'https://weather-sphere-theta.vercel.app' },
   hero: { kind: 'concept', seed: 21, chips: ['Reports', 'Search', 'Firestore'] },
@@ -877,7 +865,6 @@ if (data.cod !== 200) {
       source: 'WeatherSphere/user-blog/src/pages/Weatherapp.jsx',
     },
     { type: 'link', label: 'Live application', href: 'https://weather-sphere-theta.vercel.app', note: 'Loads (HTTP 200).' },
-    { type: 'missing', text: 'Placeholder: add screenshots of the feed and search page to /public/work/weathersphere/.' },
   ],
   lessons: {
     challenges: ['Keeping a live feed consistent with the posting form and filters.'],
@@ -893,32 +880,64 @@ if (data.cod !== 200) {
 
 export const caseStudies: CaseStudy[] = [repopilot, mboko, noura, orders, creators, memo, weather]
 
-// The four projects featured on the homepage, with restrained technical annotations.
-// Every annotation restates something verified in the case study.
-export const featured: { slug: string; descriptor: string; notes: string[] }[] = [
+// Cards on the Projects page, in order. `art` picks the CSS/SVG illustration.
+export interface Card {
+  name: string
+  art: 'labels' | 'chat' | 'bars' | 'flow' | 'plan'
+  status: string
+  sentence: string
+  links: { label: string; href: string }[]
+}
+
+const links = (c: CaseStudy, demoLabel = 'Live demo') => [
+  { label: 'Case study', href: `/work/${c.slug}` },
+  ...(c.links.repo ? [{ label: 'Code', href: c.links.repo }] : []),
+  ...(c.links.demo ? [{ label: demoLabel, href: c.links.demo }] : []),
+]
+
+export const cards: Card[] = [
   {
-    slug: 'repopilot',
-    descriptor: 'AI-powered GitHub issue triage and CI automation.',
-    notes: ['Signed webhooks · HMAC-SHA256', 'gpt-oss-120b on Groq, via n8n', '20-issue evaluation: 100% category · 95% priority'],
+    name: 'RepoPilot',
+    art: 'labels',
+    status: 'MVP',
+    sentence: 'Sorts new GitHub issues with AI and sends build failure alerts to Telegram.',
+    links: links(repopilot),
   },
   {
-    slug: 'mboko-knowledge-assistant',
-    descriptor: 'Retrieval-augmented knowledge assistant.',
-    notes: ['20 curated documents', 'Cohere embeddings → Supabase pgvector · top 5', 'Citations and published evaluation: planned'],
+    name: 'Mboko Assistant',
+    art: 'chat',
+    status: 'MVP',
+    sentence: 'Answers questions from company documents, and says so when it doesn’t know.',
+    links: links(mboko),
   },
   {
-    slug: 'noura',
-    descriptor: 'Explainable machine learning and maternal health platform.',
-    notes: ['XGBoost + SHAP · 14 features', 'FastAPI model service behind a Django API', 'Not clinically validated'],
+    name: 'Noura',
+    art: 'bars',
+    status: 'In development, not clinically validated',
+    sentence: 'Explainable machine learning for maternal health.',
+    links: links(noura),
   },
   {
-    slug: 'automated-order-management',
-    descriptor: 'End-to-end business process automation.',
-    notes: ['Jotform → Make → Airtable', 'Five automated email flows', 'Live public scenario and dashboard'],
+    name: 'Order Management',
+    art: 'flow',
+    status: 'Deployed',
+    sentence: 'Takes orders from a form, tracks stock and sends the emails automatically.',
+    links: links(orders, 'Live workflow'),
+  },
+  {
+    // Wording follows the repository README: forms rather than plain English, and only Gmail is real.
+    name: 'Dispatch',
+    art: 'plan',
+    status: 'MVP',
+    sentence: 'Helps a small business set up email tasks, check the plan and approve it before anything is sent.',
+    links: [
+      { label: 'Code', href: `${GH}/Dispatch-AI` },
+      { label: 'Live demo', href: 'https://dispatch-ai-one.vercel.app' },
+    ],
   },
 ]
-export const featuredSlugs = featured.map((f) => f.slug)
-export const furtherCases = caseStudies.filter((c) => !featuredSlugs.includes(c.slug))
+
+export const olderCases = [creators, memo, weather]
 export const getCase = (slug: string) => caseStudies.find((c) => c.slug === slug)
 
 /* ─────────── Compact entries (no case study) ─────────── */
@@ -979,7 +998,7 @@ export const archive: Compact[] = [
   {
     name: 'n8n Academy Foundations',
     category: 'archive',
-    blurb: 'All three official n8n Academy Foundations courses (N8N101–103) completed, with 12 workflow exports across APIs, webhooks, sub-workflows, AI chains, AI agents and error handling. Certificates and verifiable badges are in the repository.',
+    blurb: 'All three official n8n Academy Foundations courses (N8N101 to 103) completed, with 12 workflow exports across APIs, webhooks, sub-workflows, AI chains, AI agents and error handling. Certificates and verifiable badges are in the repository.',
     status: 'Complete',
     tech: ['n8n'],
     repo: `${GH}/n8n-academy-foundations`,
@@ -1035,15 +1054,4 @@ export const archive: Compact[] = [
     tech: ['React Native', 'TypeScript', 'FastAPI'],
     repo: `${GH}/selah-bible-learning-app`,
   },
-]
-
-// Repositories reviewed and deliberately left out of the portfolio.
-export const excluded = [
-  'Dispatch-AI (not featured, as requested)',
-  'CEF440_2025_GROUP12, CEF444 (forks)',
-  'Quiz-game-python, Snake-game-python, Turtle-Crossing-Game-Python, Software_Testing (tutorial / exercise projects)',
-  'HNG12 Stage 0–1, HNG-Stage2, HNG-Stage3 (internship stage tasks)',
-  'Algorithm-and-DS, Data-Projects, Data-Science-Projects (notebooks / exercises)',
-  'TravelEase (UI project; not inspected in depth)',
-  'portfolio, AshleyMekolle (this site and the profile README)',
 ]

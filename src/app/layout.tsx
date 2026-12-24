@@ -1,52 +1,32 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter_Tight, Inter, JetBrains_Mono } from 'next/font/google'
+import { Karla, Syne } from 'next/font/google'
 import '@/styles/globals.css'
-import '@/styles/components.css'
-import '@/styles/home.css'
+import Nav from '@/components/Nav'
+import Footer from '@/components/Footer'
 import { site } from '@/data/site'
 
-const display = Inter_Tight({ subsets: ['latin'], variable: '--font-display', display: 'swap' })
-const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
+const head = Syne({ subsets: ['latin'], weight: '700', variable: '--font-head', display: 'swap' })
+const body = Karla({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
 
-const title = `${site.name} | AI, Automation & Software Engineer`
+const title = `${site.name} | Software Engineer and AI & Automation Engineer`
 const description =
-  'Mekolle Ashley is a software engineer in Kigali, Rwanda. Case studies on an LLM issue triager, a retrieval assistant, an explainable ML app and business automation.'
+  'Ashley is a software engineer and AI and automation engineer in Kigali who builds AI tools and automations that take slow, manual work off people’s plates.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: title, template: `%s | ${site.name}` },
   description,
-  applicationName: site.name,
-  authors: [{ name: site.name, url: site.github }],
-  keywords: [
-    'AI engineer', 'automation engineer', 'software engineer', 'backend developer', 'Python developer',
-    'applied AI', 'n8n', 'FastAPI', 'Django', 'Laravel', 'Cameroon',
-  ],
-  alternates: { canonical: '/' },
-  openGraph: {
-    title,
-    description,
-    url: site.url,
-    siteName: site.name,
-    type: 'website',
-    locale: 'en_GB',
-  },
+  openGraph: { title, description, url: site.url, siteName: site.name, type: 'website', locale: 'en_GB' },
   twitter: { card: 'summary_large_image', title, description },
-  robots: { index: true, follow: true },
 }
 
-export const viewport: Viewport = {
-  themeColor: '#f4f3ee',
-  width: 'device-width',
-  initialScale: 1,
-}
+export const viewport: Viewport = { themeColor: '#f7eee4' }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
-  jobTitle: 'AI, Automation & Software Engineer',
+  jobTitle: ['Software Engineer', 'AI and Automation Engineer'],
   url: site.url,
   email: `mailto:${site.email}`,
   sameAs: [site.github, site.linkedin],
@@ -55,11 +35,13 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${head.variable} ${body.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <a className="skip" href="#main">Skip to content</a>
-        {children}
+        <Nav />
+        <main id="main">{children}</main>
+        <Footer />
       </body>
     </html>
   )
