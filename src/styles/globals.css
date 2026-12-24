@@ -185,3 +185,22 @@ figcaption.title { font-weight: 700; margin-bottom: 8px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .project:hover { transform: none; }
 }
+
+/* background blocks: they stay in the side margins so they never sit under text */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.backdrop svg { position: absolute; width: 64px; height: auto; }
+.backdrop .b1 { left: -38px; top: 12%; }
+.backdrop .b2 { right: -34px; top: 5%; }
+.backdrop .b3 { left: -40px; top: 48%; }
+.backdrop .b4 { right: -38px; top: 42%; }
+.backdrop .b5 { left: -34px; bottom: 6%; }
+.backdrop .b6 { right: -36px; bottom: 10%; }
+/* wide screens have real margins, so the blocks can be bigger and fully visible */
+@media (min-width: 1320px) {
+  .backdrop svg { width: min(calc((100vw - 1140px) / 2), 140px); }
+  .backdrop .b1, .backdrop .b5 { left: 0; }
+  .backdrop .b3 { left: 12px; }
+  .backdrop .b2, .backdrop .b6 { right: 0; }
+  .backdrop .b4 { right: 12px; }
+}
+@media print { .backdrop { display: none; } }
