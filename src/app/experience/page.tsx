@@ -3,7 +3,7 @@ import { experience, tools } from '@/data/site'
 
 export const metadata: Metadata = {
   title: 'Experience',
-  description: 'Roles at Nexora Dynamics, Teksynapse.AI, HNG Tech and Camsol Technologies, and the tools I use.',
+  description: 'Roles at Nexora Dynamics, Teksynapse.AI, HNG Tech and Camsol Technologies and OpenTek, and the tools I use.',
   alternates: { canonical: '/experience' },
 }
 
@@ -14,13 +14,14 @@ export default function Experience() {
       <div className="stack">
         <ol className="stack roles">
           {experience.map((e) => (
-            <li key={e.company} className="card role">
+            <li key={e.company} className={e.points ? 'card role role--wide' : 'card role'}>
               <div className="role__top">
                 <h2>{e.company}</h2>
                 <p className="small">{e.dates}</p>
               </div>
-              <h3>{e.role}</h3>
+              <h3>{e.role}{e.location && <span className="small"> · {e.location}</span>}</h3>
               <p>{e.line}</p>
+              {e.points && <ul className="dots">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
               <ul className="tags">{e.stack.map((t) => <li key={t} className="tag">{t}</li>)}</ul>
             </li>
           ))}

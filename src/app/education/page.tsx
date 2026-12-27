@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
+import { certificates } from '@/data/site'
 
 export const metadata: Metadata = {
   title: 'Education',
-  description: 'Computer Engineering at the University of Buea, Software Engineering specialisation, 2022 to 2026, and two awards.',
+  description: 'Computer Engineering at the University of Buea, Software Engineering specialisation, 2022 to 2026, two awards and professional certificates.',
   alternates: { canonical: '/education' },
 }
 
@@ -40,6 +42,30 @@ export default function Education() {
           </section>
         </div>
       </div>
+
+      <section aria-labelledby="certs">
+        <h2 id="certs" className="section-title">Certifications &amp; Professional Development</h2>
+        <ul className="certs">
+          {certificates.map((c) => (
+            <li key={c.image} className="card cert">
+              <Image className="thumb" src={c.image} alt={`Certificate: ${c.name}`} width={1400} height={996} sizes="(min-width: 1000px) 340px, (min-width: 640px) 50vw, 100vw" />
+              <h3>{c.name}</h3>
+              <p className="small">Issued by {c.issuer}</p>
+              <span className="status">{c.category}</span>
+              <p className="links">
+                <a href={c.image} target="_blank" rel="noopener noreferrer">
+                  View certificate<span className="sr">: {c.name} (opens in a new tab)</span>
+                </a>
+                {c.verify && (
+                  <a href={c.verify} target="_blank" rel="noopener noreferrer">
+                    Verify<span className="sr"> {c.name} on {c.issuer} (opens in a new tab)</span>
+                  </a>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }

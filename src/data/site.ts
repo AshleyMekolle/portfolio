@@ -20,7 +20,17 @@ export const nav = [
   { label: 'Experience', href: '/experience' },
 ]
 
-export const experience = [
+export interface Role {
+  company: string
+  role: string
+  dates: string
+  line: string
+  stack: string[]
+  location?: string
+  points?: string[]
+}
+
+export const experience: Role[] = [
   {
     company: 'Nexora Dynamics',
     role: 'Software Developer',
@@ -30,8 +40,8 @@ export const experience = [
   },
   {
     company: 'Teksynapse.AI',
-    role: 'Software Engineering Intern',
-    dates: 'Sep 2025 to Mar 2026',
+    role: 'Full-stack Developer Intern',
+    dates: 'Sep 2025 to May 2026',
     line: 'I worked on backend features and REST APIs in Laravel and PHP, including integrations between business platforms.',
     stack: ['Laravel', 'PHP', 'REST APIs'],
   },
@@ -49,9 +59,64 @@ export const experience = [
     line: 'I built accessible, reusable interface components in Next.js and TypeScript.',
     stack: ['Next.js', 'TypeScript'],
   },
+  {
+    company: 'OpenTek Startup',
+    role: 'Full Stack Intern',
+    dates: 'Aug 2024 to Feb 2025',
+    location: 'Remote',
+    line: 'This is where my tech journey started. I joined as a second year Computer Engineering student, curious about how software really gets built outside the classroom. It was my first time building software with other developers and using Git and GitHub on real work, and it laid the ground for the development and automation work I did next.',
+    points: [
+      'Worked in an Agile team, joining code reviews, sprint planning and team discussions.',
+      'Designed and built REST APIs for data integration and backend operations.',
+      'Shared development tasks and deliverables with other developers, on both the frontend and the backend.',
+      'Learned version control and collaborative workflows with Git and GitHub.',
+    ],
+    stack: [
+      'React.js', 'Vue.js', 'Next.js', 'React Native', 'HTML', 'CSS', 'Tailwind CSS',
+      'Laravel', 'Node.js', 'Express.js', 'Python', 'MySQL', 'Firebase', 'PostgreSQL',
+      'REST APIs', 'Prisma', 'Git', 'GitHub', 'Teamwork', 'Communication',
+    ],
+  },
 ]
 
 export const tools = [
   'Python', 'TypeScript', 'React', 'Next.js', 'Django', 'FastAPI',
   'Laravel', 'Flutter', 'PostgreSQL', 'n8n', 'Make', 'LLM APIs',
+]
+
+// Each image is converted from the certificate file issued to me. `verify` is the issuer's own page.
+export const certificates = [
+  {
+    name: 'n8n Essentials: Your First Workflows (N8N101)',
+    issuer: 'n8n',
+    category: 'Workflow Automation',
+    image: '/certificates/n8n-n8n101.png',
+    verify: 'https://learn.n8n.io/certificates/905c00addb2a48509d670fa074a3e7a5',
+  },
+  {
+    name: 'n8n Integrations: APIs & Connected Workflows (N8N102)',
+    issuer: 'n8n',
+    category: 'Workflow Automation',
+    image: '/certificates/n8n-n8n102.png',
+    verify: 'https://learn.n8n.io/certificates/2a9cdd0c848f43b8a4854d24876bf44f',
+  },
+  {
+    name: 'n8n In Practice: AI, Testing & Best Practices (N8N103)',
+    issuer: 'n8n',
+    category: 'Workflow Automation',
+    image: '/certificates/n8n-n8n103.png',
+    verify: 'https://learn.n8n.io/certificates/e6e56f863af44c9f92e1578c581fcd9a',
+  },
+  {
+    name: 'HNG Internship Certificate (Finalist)',
+    issuer: 'HNG',
+    category: 'Software Engineering / Technology',
+    image: '/certificates/hng-finalist.png',
+  },
+  {
+    name: 'TekSynapse.AI Internship Certificate',
+    issuer: 'TekSynapse.AI',
+    category: 'Software Engineering / Technology',
+    image: '/certificates/teksynapse-internship.png',
+  },
 ]
