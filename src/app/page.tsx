@@ -23,7 +23,7 @@ const hobbies = [
 ]
 
 export default function Home() {
-  const featured = cards[0]
+  const featured = cards.find((c) => c.name === 'Dispatch')!
 
   return (
     <div className="wrap">
@@ -108,7 +108,13 @@ export default function Home() {
             <h2 id="featured">Featured project</h2>
             <h3>{featured.name}</h3>
             <p>{featured.sentence}</p>
-            <p className="links"><Link href="/work/repopilot">Read the RepoPilot case study</Link></p>
+            <p className="links">
+              {featured.links.map((l) => (
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                  {l.label}<span className="sr"> for {featured.name} (opens in a new tab)</span>
+                </a>
+              ))}
+            </p>
           </div>
         </section>
       </div>

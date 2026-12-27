@@ -481,7 +481,7 @@ export const cards: Card[] = [
   {
     // Wording follows the repository README: forms rather than plain English, and only Gmail is real.
     name: 'Dispatch',
-    shot: { src: '/shots/dispatch.jpg', alt: 'The Dispatch demo with a list of tasks to try' },
+    shot: { src: '/shots/dispatch-approve.jpg', alt: 'The Dispatch home page showing a bulk email waiting for approval' },
     status: 'MVP',
     sentence: 'Helps a small business set up email tasks, check the plan and approve it before anything is sent.',
     links: [

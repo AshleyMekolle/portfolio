@@ -84,8 +84,8 @@ a.pill[aria-current='page']:hover { background: var(--espresso); color: var(--mi
 .hero__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .hero__photo { justify-self: center; width: min(100%, 260px); height: auto; }
 @media (min-width: 760px) {
-  .hero { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr); }
-  .hero__photo { justify-self: center; }
+  .hero { grid-template-columns: minmax(0, 30rem) auto; justify-content: center; column-gap: 48px; }
+  .hero__photo { width: 300px; }
 }
 .two { display: grid; gap: var(--gap); }
 .two > * { min-width: 0; }
@@ -176,6 +176,13 @@ figcaption.title { font-weight: 700; margin-bottom: 8px; }
   .grid { grid-template-columns: repeat(3, 1fr); }
   .items { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 }
+
+/* certificates */
+.certs { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.cert { display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 18px; min-width: 0; }
+.cert h3 { font-size: 17px; margin-top: 4px; }
+.cert .links { margin-top: auto; }
+.role--wide { grid-column: 1 / -1; }
 
 /* motion: one gentle entrance on the hero, a small lift on cards */
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
