@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { experience, tools } from '@/data/site'
+import { experience, toolGroups } from '@/data/site'
 
 export const metadata: Metadata = {
   title: 'Experience',
@@ -28,9 +28,14 @@ export default function Experience() {
         </ol>
         <section className="box" aria-labelledby="tools">
           <h2 id="tools">Tools I use</h2>
-          <ul className="tags">
-            {tools.map((t) => <li key={t} className="tag">{t}</li>)}
-          </ul>
+          <div className="toolgroups">
+            {toolGroups.map((g) => (
+              <div key={g.name}>
+                <h3>{g.name}</h3>
+                <ul className="tags">{g.tools.map((t) => <li key={t} className="tag">{t}</li>)}</ul>
+              </div>
+            ))}
+          </div>
         </section>
       </div>
     </div>

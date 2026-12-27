@@ -7,12 +7,12 @@ const whatIDo = [
   {
     title: 'Software engineering',
     text: 'Web and mobile apps, from the database to the screen.',
-    tools: ['React', 'TypeScript', 'Django', 'Flutter'],
+    tools: ['Python', 'TypeScript', 'React', 'Django', 'React Native', 'Flutter'],
   },
   {
     title: 'AI and automation',
     text: 'Language models and workflows that take care of repetitive work.',
-    tools: ['Python', 'n8n', 'Make', 'LLM APIs'],
+    tools: ['LangChain', 'LangGraph', 'LangSmith', 'n8n', 'Make', 'Zapier'],
   },
 ]
 

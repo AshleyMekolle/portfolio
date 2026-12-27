@@ -79,9 +79,18 @@ export const experience: Role[] = [
   },
 ]
 
-export const tools = [
-  'Python', 'TypeScript', 'React', 'Next.js', 'Django', 'FastAPI',
-  'Laravel', 'Flutter', 'PostgreSQL', 'n8n', 'Make', 'LLM APIs',
+// From my public repositories, GitHub profile, CVs and internships.
+export const toolGroups = [
+  { name: 'Languages', tools: ['Python', 'TypeScript', 'JavaScript', 'PHP', 'SQL'] },
+  {
+    name: 'AI and machine learning',
+    tools: ['LangChain', 'LangGraph', 'LangSmith', 'LLM APIs', 'RAG', 'XGBoost', 'SHAP', 'scikit-learn', 'TensorFlow.js', 'pandas', 'NumPy'],
+  },
+  { name: 'Automation and no-code', tools: ['n8n', 'Make', 'Zapier', 'Airtable', 'Jotform', 'Notion', 'Webhooks'] },
+  { name: 'Backend', tools: ['Django', 'FastAPI', 'Laravel', 'Node.js', 'Express', 'Celery', 'REST APIs'] },
+  { name: 'Web and mobile', tools: ['React', 'Next.js', 'Vue', 'Tailwind CSS', 'React Native', 'Expo', 'Flutter'] },
+  { name: 'Data', tools: ['PostgreSQL', 'MySQL', 'Redis', 'Firebase', 'Supabase', 'pgvector', 'Prisma'] },
+  { name: 'Developer tools', tools: ['Git', 'GitHub', 'GitHub Actions', 'Docker', 'Postman', 'XAMPP', 'Swagger', 'Vercel', 'Netlify'] },
 ]
 
 // Each image is converted from the certificate file issued to me. `verify` is the issuer's own page.

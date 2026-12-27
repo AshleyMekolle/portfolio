@@ -177,6 +177,10 @@ figcaption.title { font-weight: 700; margin-bottom: 8px; }
   .items { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 }
 
+/* tool groups */
+.toolgroups { display: grid; gap: 18px 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); margin-top: 6px; }
+.toolgroups h3 { font-size: 16px; margin-bottom: 8px; }
+
 /* certificates */
 .certs { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .cert { display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 18px; min-width: 0; }
